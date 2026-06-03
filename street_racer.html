@@ -404,6 +404,7 @@ kbd {
         <h1 class="title-main">TURBO</h1>
         <p class="title-sub">PICKLE PURSUIT</p>
         <p class="title-tagline">Overtake everything. Respect nothing.</p>
+        <p id="room-hint" class="title-tagline" style="margin-top:10px;font-size:11px;opacity:0.65;display:none"></p>
       </div>
       <div class="menu-card">
         <div class="controls-label">Controls</div>
@@ -1633,11 +1634,19 @@ menuLoop();
 (function initBackToChat() {
   const back = document.getElementById('backToChat');
   if (!back) return;
-  const room = new URLSearchParams(location.search).get('room')
+  const raw = new URLSearchParams(location.search).get('room')
     || sessionStorage.getItem('tpp-return-room');
-  if (room) {
-    back.href = '/?room=' + encodeURIComponent(room);
-    back.title = 'Back to room ' + room;
+  if (!raw) return;
+  const room = String(raw).replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  if (room.length < 4) return;
+  sessionStorage.setItem('tpp-return-room', room);
+  const chatUrl = location.origin.replace(/\/$/, '') + '/?room=' + encodeURIComponent(room);
+  back.href = chatUrl;
+  back.title = 'Back to EcoLobby room ' + room;
+  const hint = document.getElementById('room-hint');
+  if (hint) {
+    hint.textContent = 'Room ' + room + ' — tap Peel Out to play, or ← Back for chat';
+    hint.style.display = 'block';
   }
 })();
 </script>
