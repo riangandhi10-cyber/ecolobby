@@ -78,6 +78,30 @@ body {
   width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.2;
   flex-shrink: 0;
 }
+.open-chat-btn {
+  position: absolute; right: 10px; bottom: 12px; z-index: 20;
+  padding: 10px 14px; border-radius: 10px;
+  background: rgba(124,106,247,0.92); border: 1px solid rgba(255,255,255,0.25);
+  color: #fff; text-decoration: none; font-size: 12px; font-weight: 600;
+  display: none; box-shadow: 0 2px 10px rgba(0,0,0,0.45);
+}
+.open-chat-btn.show { display: block; }
+.touch-steer {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 42%;
+  display: none; z-index: 15; pointer-events: none;
+}
+.touch-steer.active { display: flex; pointer-events: auto; }
+.touch-steer button {
+  flex: 1; border: none; background: rgba(0,0,0,0.08);
+  color: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.touch-steer button:active { background: rgba(255,255,255,0.12); }
+@media (max-width: 520px) {
+  body { min-height: 100dvh; }
+  #wrapper { width: 100vw; max-width: 100%; border-radius: 0; }
+  #gameCanvas { width: 100%; height: auto; }
+}
 #overlay {
   position: absolute; inset: 0; z-index: 10;
   display: flex; align-items: center; justify-content: center;
@@ -381,7 +405,12 @@ kbd {
   <a id="backToChat" class="game-back-btn" href="/" title="Back to chat">
     <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
   </a>
+  <a id="openChatBtn" class="open-chat-btn" href="/">Open chat</a>
   <canvas id="gameCanvas"></canvas>
+  <div id="touchSteer" class="touch-steer" aria-hidden="true">
+    <button type="button" id="touchLeft" aria-label="Steer left"></button>
+    <button type="button" id="touchRight" aria-label="Steer right"></button>
+  </div>
   <div id="levelFlash" class="level-flash" aria-hidden="true"></div>
   <div id="levelProgress" class="level-progress hidden">
     <div class="level-progress-label">Level progress</div>
@@ -585,8 +614,35 @@ function updateLevelProgressUI() {
   levelProgressTotal.textContent = PASSES_PER_LEVEL;
 }
 
-document.addEventListener('keydown', e => { keys[e.key] = true; if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) e.preventDefault(); });
-document.addEventListener('keyup', e => { keys[e.key] = false; });
+function setKey(name, down) { keys[name] = down; }
+document.addEventListener('keydown', e => {
+  setKey(e.key, true);
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') setKey('ArrowLeft', true);
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') setKey('ArrowRight', true);
+  if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) e.preventDefault();
+});
+document.addEventListener('keyup', e => {
+  setKey(e.key, false);
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') setKey('ArrowLeft', false);
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') setKey('ArrowRight', false);
+});
+function bindTouchSteer(btn, keyName) {
+  if (!btn) return;
+  const on = () => setKey(keyName, true);
+  const off = () => setKey(keyName, false);
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); on(); });
+  btn.addEventListener('pointerup', off);
+  btn.addEventListener('pointerleave', off);
+  btn.addEventListener('pointercancel', off);
+}
+bindTouchSteer(document.getElementById('touchLeft'), 'ArrowLeft');
+bindTouchSteer(document.getElementById('touchRight'), 'ArrowRight');
+const touchSteerEl = document.getElementById('touchSteer');
+function setTouchSteerVisible(on) {
+  if (!touchSteerEl) return;
+  touchSteerEl.classList.toggle('active', !!on);
+  touchSteerEl.setAttribute('aria-hidden', on ? 'false' : 'true');
+}
 
 const CAR_COLORS = ['#c41e3a', '#2563eb', '#1d6b3a', '#e85d04', '#6d28d9', '#0e7490'];
 const MY_COLOR = '#f2d422';
@@ -1397,6 +1453,7 @@ function shouldMenuAnimate() {
 }
 
 function showHomeScreen() {
+  setTouchSteerVisible(false);
   overlay.classList.remove('gameover', 'levels-picker', 'level-complete');
   overlay.style.display = 'flex';
   levelProgressEl.classList.add('hidden');
@@ -1605,6 +1662,7 @@ function startGame(fromLevel) {
   level = activeLevel;
   syncGameSpeed();
   gameRunning = true;
+  setTouchSteerVisible(true);
   overlay.classList.remove('gameover', 'levels-picker', 'level-complete');
   overlay.style.display = 'none';
   gameoverBadge.textContent = '';
@@ -1633,7 +1691,7 @@ menuLoop();
 
 (function initBackToChat() {
   const back = document.getElementById('backToChat');
-  if (!back) return;
+  const openChat = document.getElementById('openChatBtn');
   const raw = new URLSearchParams(location.search).get('room')
     || sessionStorage.getItem('tpp-return-room');
   if (!raw) return;
@@ -1641,11 +1699,18 @@ menuLoop();
   if (room.length < 4) return;
   sessionStorage.setItem('tpp-return-room', room);
   const chatUrl = location.origin.replace(/\/$/, '') + '/?room=' + encodeURIComponent(room);
-  back.href = chatUrl;
-  back.title = 'Back to EcoLobby room ' + room;
+  if (back) {
+    back.href = chatUrl;
+    back.title = 'Back to EcoLobby room ' + room;
+  }
+  if (openChat) {
+    openChat.href = chatUrl;
+    openChat.textContent = 'Open chat · ' + room;
+    openChat.classList.add('show');
+  }
   const hint = document.getElementById('room-hint');
   if (hint) {
-    hint.textContent = 'Room ' + room + ' — tap Peel Out to play, or ← Back for chat';
+    hint.textContent = 'Room ' + room + ' — Peel Out to play (tap sides on phone). Open chat →';
     hint.style.display = 'block';
   }
 })();
