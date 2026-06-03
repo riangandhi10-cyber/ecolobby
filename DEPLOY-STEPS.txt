@@ -1,0 +1,24 @@
+WHY ecolobby.onrender.com SHOWS "Not Found"
+============================================
+That page is from Render itself — the app was never deployed there yet.
+Your Mac is running EcoLobby; Render just has no server behind that URL.
+
+USE THIS LINK RIGHT NOW (works today)
+=====================================
+Open the URL in CURRENT_LINK.txt (run ./go-live.sh to refresh it).
+
+MAKE ecolobby.onrender.com WORK (one time, ~5 min)
+==================================================
+1. In Terminal:
+     cd /Users/ruchirgandhi/Projects/files/private-chat
+     gh auth login
+     ./publish-and-deploy.sh
+
+2. Browser opens Render → New + → Blueprint → pick your repo → Deploy
+
+3. Wait until Render says "Live" (green)
+
+4. Run: ./deploy-now.sh
+   (should print "✓ Live")
+
+5. Open https://ecolobby.onrender.com — EcoLobby loads (no more "Not Found")

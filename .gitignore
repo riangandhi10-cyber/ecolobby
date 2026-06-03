@@ -1,0 +1,5 @@
+.env
+uploads/
+logs/
+ai-profiles.json
+live-public-url.json

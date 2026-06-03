@@ -1,0 +1,21 @@
+# EcoLobby on Render — service name "ecolobby" → https://ecolobby.onrender.com
+# Dashboard: New → Blueprint → connect repo, root directory: private-chat
+services:
+  - type: web
+    name: ecolobby
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
+      - key: PERMANENT_PUBLIC_URL
+        value: https://ecolobby.onrender.com
+      - key: PUBLIC_BASE_URL
+        value: https://ecolobby.onrender.com

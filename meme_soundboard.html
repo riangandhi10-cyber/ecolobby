@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoLobby — Meme Soundboard</title>
+<link rel="icon" type="image/png" href="logo.png"/>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  min-height: 100vh;
+  background: #0a0a14;
+  color: #fff;
+  font-family: 'DM Sans', system-ui, sans-serif;
+  padding: 24px 16px 32px;
+}
+.wrap { max-width: 720px; margin: 0 auto; padding-top: 4px; }
+header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+header h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, #f5c842, #ff6b9d, #7c5cff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+header p {
+  margin-top: 6px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.45);
+}
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.vol-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+}
+.vol-row label {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.55);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.vol-row input[type=range] {
+  width: 120px;
+  accent-color: #f5c842;
+}
+.vol-val {
+  font-size: 12px;
+  font-weight: 600;
+  color: #f5c842;
+  min-width: 32px;
+}
+.search-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+}
+.search-wrap input {
+  width: 100%;
+  padding: 10px 14px 10px 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.05);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.search-wrap input:focus { border-color: rgba(245,200,66,0.45); }
+.search-wrap input::placeholder { color: rgba(255,255,255,0.3); }
+.search-wrap svg {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  stroke: rgba(255,255,255,0.35);
+  fill: none;
+  stroke-width: 2;
+  pointer-events: none;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+.btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 96px;
+  padding: 14px 10px;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 14px;
+  background: rgba(255,255,255,0.04);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  transition: transform 0.1s, background 0.12s, border-color 0.12s, box-shadow 0.12s;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+.btn:hover {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.18);
+  transform: translateY(-2px);
+}
+.btn:active, .btn.playing {
+  transform: scale(0.96);
+  background: rgba(245,200,66,0.12);
+  border-color: rgba(245,200,66,0.45);
+  box-shadow: 0 0 20px rgba(245,200,66,0.15);
+}
+.btn .emoji { font-size: 28px; line-height: 1; }
+.btn .label {
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.25;
+  color: rgba(255,255,255,0.85);
+}
+.btn .tag {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+}
+.btn.hidden { display: none; }
+.empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 40px 20px;
+  color: rgba(255,255,255,0.35);
+  font-size: 14px;
+}
+.back-btn {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px 10px 11px;
+  background: rgba(55,60,68,0.92);
+  border: 1px solid rgba(255,255,255,0.22);
+  border-radius: 10px;
+  color: #fff;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.15s, transform 0.12s;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.45);
+}
+.back-btn:hover { background: rgba(70,76,86,0.95); transform: translateY(-1px); }
+.back-btn:active { transform: translateY(1px); }
+.back-btn svg {
+  width: 18px; height: 18px;
+  stroke: currentColor; fill: none; stroke-width: 2.2;
+  flex-shrink: 0;
+}
+.hint {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 11px;
+  color: rgba(255,255,255,0.25);
+}
+body { padding-bottom: 100px; }
+.now-playing {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 50;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: rgba(12,12,22,0.96);
+  border-top: 1px solid rgba(245,200,66,0.25);
+  backdrop-filter: blur(10px);
+  transform: translateY(110%);
+  opacity: 0;
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+.now-playing.visible {
+  transform: translateY(0);
+  opacity: 1;
+}
+.now-playing-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.np-emoji { font-size: 26px; line-height: 1; flex-shrink: 0; }
+.np-info { flex: 1; min-width: 0; }
+.np-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.np-time {
+  margin-top: 2px;
+  font-size: 11px;
+  color: rgba(255,255,255,0.4);
+  font-variant-numeric: tabular-nums;
+}
+.np-progress-wrap {
+  margin-top: 8px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255,255,255,0.1);
+  overflow: hidden;
+  cursor: pointer;
+}
+.np-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #f5c842, #ff6b9d);
+  transition: width 0.08s linear;
+}
+.np-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.np-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.06);
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s, border-color 0.12s, transform 0.1s;
+}
+.np-btn:hover {
+  background: rgba(255,255,255,0.12);
+  border-color: rgba(245,200,66,0.4);
+}
+.np-btn:active { transform: scale(0.94); }
+.np-btn.primary {
+  width: 44px;
+  height: 44px;
+  background: rgba(245,200,66,0.15);
+  border-color: rgba(245,200,66,0.45);
+  color: #f5c842;
+}
+.np-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.2;
+}
+.np-btn.primary svg { width: 20px; height: 20px; }
+.np-btn .icon-play { margin-left: 2px; }
+</style>
+</head>
+<body>
+<a id="backToChat" class="back-btn" href="/" title="Back to chat">
+  <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+  Back to chat
+</a>
+<div class="wrap">
+  <header>
+    <h1>Meme Soundboard</h1>
+    <p>Tap a button. Annoy everyone responsibly.</p>
+  </header>
+
+  <div class="controls">
+    <div class="vol-row">
+      <label for="vol">Vol</label>
+      <input type="range" id="vol" min="0" max="100" value="80">
+      <span class="vol-val" id="vol-val">80%</span>
+    </div>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+      <input type="search" id="search" placeholder="Search memes…" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <p class="hint">Press 1–9 to spam the first row</p>
+</div>
+
+<div class="now-playing" id="now-playing" aria-live="polite">
+  <div class="now-playing-inner">
+    <span class="np-emoji" id="np-emoji">🔊</span>
+    <div class="np-info">
+      <div class="np-label" id="np-label">Now playing</div>
+      <div class="np-time"><span id="np-cur">0:00</span> / <span id="np-dur">0:00</span></div>
+      <div class="np-progress-wrap" id="np-progress-wrap">
+        <div class="np-progress-fill" id="np-progress"></div>
+      </div>
+    </div>
+    <div class="np-actions">
+      <button type="button" class="np-btn" id="np-restart" title="Restart">
+        <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+      </button>
+      <button type="button" class="np-btn primary" id="np-toggle" title="Pause">
+        <svg class="icon-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+const volEl = document.getElementById('vol');
+const volVal = document.getElementById('vol-val');
+const searchEl = document.getElementById('search');
+const grid = document.getElementById('grid');
+
+const memes = [
+  { id: 'vineBoom', file: 'vine_boom.wav', emoji: '💥', label: 'Vine Boom', tag: 'classic', key: '1' },
+  { id: 'airhorn', file: 'airhorn.wav', emoji: '📣', label: 'Airhorn', tag: 'classic', key: '2' },
+  { id: 'bruh', file: 'bruh.mp3', emoji: '😐', label: 'Bruh', tag: 'voice', key: '3' },
+  { id: 'recordScratch', file: 'record_scratch.mp3', emoji: '💿', label: 'Record Scratch', tag: 'classic', key: '4' },
+  { id: 'sadTrombone', file: 'sad_violin.wav', emoji: '🎺', label: 'Sad Trombone', tag: 'classic', key: '5' },
+  { id: 'crickets', file: 'crickets.wav', emoji: '🦗', label: 'Crickets', tag: 'classic', key: '6' },
+  { id: 'wow', file: 'wow.mp3', emoji: '😮', label: 'Wow', tag: 'voice', key: '7' },
+  { id: 'fart', file: 'fart.mp3', emoji: '💨', label: 'Fart', tag: 'classic', key: '8' },
+  { id: 'baDumTss', file: 'ba_dum_tss.wav', emoji: '🥁', label: 'Ba Dum Tss', tag: 'classic', key: '9' },
+  { id: 'applause', file: 'applause.mp3', emoji: '👏', label: 'Applause', tag: 'classic' },
+  { id: 'oof', file: 'oof.mp3', emoji: '😵', label: 'Oof', tag: 'classic' },
+  { id: 'xpError', file: 'xp_error.mp3', emoji: '❌', label: 'XP Error', tag: 'retro' },
+  { id: 'coin', file: 'coin.mp3', emoji: '🪙', label: 'Mario Coin', tag: 'retro' },
+  { id: 'metalPipe', file: 'metal_pipe.wav', emoji: '🔩', label: 'Metal Pipe', tag: 'classic' },
+  { id: 'bonk', file: 'bonk.mp3', emoji: '🔨', label: 'Bonk', tag: 'classic' },
+  { id: 'emotionalDamage', file: 'emotional_damage.mp3', emoji: '💔', label: 'Emotional Damage', tag: 'voice' },
+  { id: 'ohNo', file: 'oh_no.mp3', emoji: '😱', label: 'Oh No', tag: 'voice' },
+  { id: 'sheesh', file: 'sheesh.mp3', emoji: '🔥', label: 'Sheesh', tag: 'voice' },
+  { id: 'skibidi', file: 'skibidi.mp3', emoji: '🚽', label: 'Skibidi', tag: 'voice' },
+  { id: 'sixSeven', file: 'six_seven.mp3', emoji: '6️⃣7️⃣', label: '6-7', tag: 'brainrot' },
+  { id: 'eyaEyaYa', file: 'eya_eya_ya.mp4', emoji: '🎤', label: 'Eya Eya Ya', tag: 'brainrot' },
+  { id: 'brainrotRap', file: 'brainrot_rap.mp4', emoji: '🧠', label: 'Brainrot Rap', tag: 'brainrot' },
+  { id: 'lebronSunshine', file: 'lebron_sunshine.mp3', emoji: '🏀', label: 'You Are My Sunshine', tag: 'voice' },
+  { id: 'gasGasGas', file: 'gas_gas_gas.mp3', emoji: '⛽', label: 'GAS GAS GAS', tag: 'classic' },
+  { id: 'mrBeastMoney', file: 'mr_beast_money.mp4', emoji: '💵', label: 'Mr Beast Money', tag: 'meme' },
+  { id: 'helicopter', file: 'helicopter.mp3', emoji: '🚁', label: 'Helicopter', tag: 'meme' },
+  { id: 'hindiMeme', file: 'hindi_meme.mp3', emoji: '🇮🇳', label: 'Hindi Meme', tag: 'meme' },
+  { id: 'iGotThis', file: 'i_got_this.mp3', emoji: '💪', label: 'I Got This', tag: 'meme' },
+  { id: 'whatThe', file: 'what_the.mp3', emoji: '❓', label: 'What The', tag: 'meme' },
+  { id: 'kimJongUn', file: 'kim_jong_un.mp3', emoji: '🇰🇵', label: 'Kim Jong Un', tag: 'meme' },
+  { id: 'faaaa', file: 'faaaa.mp3', emoji: '😱', label: 'FAAAA', tag: 'meme' },
+  { id: 'indianSong', file: 'indian_song.mp3', emoji: '🎵', label: 'Indian Song', tag: 'meme' },
+  { id: 'iGotThisFaaaa', file: 'i_got_this_faaaa.mp3', emoji: '🔥', label: 'I Got This Faaaa', tag: 'meme' },
+  { id: 'fewMomentsLater', file: 'few_moments_later.mp3', emoji: '🧽', label: 'A Few Moments Later', tag: 'classic' },
+  { id: 'tucoGetOut', file: 'tuco_get_out.mp3', emoji: '🚪', label: 'GET OUT!!', tag: 'voice' },
+  { id: 'brainrotRingtone', file: 'brainrot_ringtone.mp3', emoji: '📱', label: 'Brainrot Ringtone', tag: 'brainrot' },
+  { id: 'yoPhoneLinging', file: 'yo_phone_linging.mp3', emoji: '📞', label: 'Yo Phone Linging', tag: 'meme' },
+  { id: 'snoreMimimi', file: 'snore_mimimi.mp3', emoji: '😴', label: 'Snore mimimimimimimi', tag: 'meme' },
+  { id: 'yeet', file: 'yeet.mp3', emoji: '🚀', label: 'Yeet', tag: 'voice' },
+  { id: 'ding', file: 'ding.mp3', emoji: '🔔', label: 'Ding', tag: 'sfx' },
+  { id: 'buzzer', file: 'buzzer.mp3', emoji: '🚫', label: 'Buzzer', tag: 'sfx' },
+  { id: 'dramaticChipmunk', file: 'dramatic_chipmunk.mp3', emoji: '🐿️', label: 'Dramatic Chipmunk', tag: 'classic' },
+  { id: 'wilhelm', file: 'scream.wav', emoji: '😫', label: 'Wilhelm Scream', tag: 'voice' },
+  { id: 'amongUs', file: 'sus.mp3', emoji: '👾', label: 'Sus', tag: 'voice' },
+  { id: 'windowsShutdown', file: 'windows_shutdown.mp3', emoji: '🪟', label: 'Win Shutdown', tag: 'retro' },
+  { id: 'cashRegister', file: 'cash_register.mp4', emoji: '💰', label: 'Cha-Ching', tag: 'classic' },
+  { id: 'error404', file: 'error404.mp3', emoji: '🔍', label: '404', tag: 'retro' },
+  { id: 'missionPassed', file: 'mission_passed.mp3', emoji: '✅', label: 'Mission Passed', tag: 'retro' },
+  { id: 'hogRider', file: 'hog_rider.wav', emoji: '🐗', label: 'Hog Rider', tag: 'gaming' },
+  { id: 'getOut', file: 'get_out.wav', emoji: '🚪', label: 'GET OUT', tag: 'voice' },
+  { id: 'fortniteDeath', file: 'fortnite_death.wav', emoji: '💀', label: 'Fortnite Death', tag: 'gaming' },
+  { id: 'ohMyGod', file: 'oh_my_god.mp3', emoji: '😱', label: 'Oh my GOD', tag: 'voice' },
+];
+
+const buttons = new Map();
+const npBar = document.getElementById('now-playing');
+const npEmoji = document.getElementById('np-emoji');
+const npLabel = document.getElementById('np-label');
+const npCur = document.getElementById('np-cur');
+const npDur = document.getElementById('np-dur');
+const npProgress = document.getElementById('np-progress');
+const npProgressWrap = document.getElementById('np-progress-wrap');
+const npToggle = document.getElementById('np-toggle');
+const npRestart = document.getElementById('np-restart');
+
+let currentAudio = null;
+let currentMemeId = null;
+let progressRaf = null;
+
+function fmtTime(sec) {
+  if (!isFinite(sec) || sec < 0) return '0:00';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return m + ':' + String(s).padStart(2, '0');
+}
+
+function setToggleIcon(playing) {
+  npToggle.title = playing ? 'Pause' : 'Play';
+  npToggle.innerHTML = playing
+    ? '<svg class="icon-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
+    : '<svg class="icon-play" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/></svg>';
+}
+
+function stopProgressLoop() {
+  if (progressRaf) cancelAnimationFrame(progressRaf);
+  progressRaf = null;
+}
+
+function updateProgress() {
+  if (!currentAudio) return;
+  const cur = currentAudio.currentTime;
+  const dur = currentAudio.duration;
+  npCur.textContent = fmtTime(cur);
+  npDur.textContent = fmtTime(dur);
+  npProgress.style.width = dur > 0 ? (cur / dur * 100) + '%' : '0%';
+  if (!currentAudio.paused && !currentAudio.ended) {
+    progressRaf = requestAnimationFrame(updateProgress);
+  }
+}
+
+function showNowPlaying(meme) {
+  npEmoji.textContent = meme.emoji;
+  npLabel.textContent = meme.label;
+  npBar.classList.add('visible');
+}
+
+function highlightActive(id) {
+  buttons.forEach((btn, bid) => {
+    btn.classList.toggle('playing', bid === id && currentAudio && !currentAudio.paused && !currentAudio.ended);
+  });
+}
+
+function bindAudioEvents(audio, meme) {
+  audio.onplay = () => {
+    setToggleIcon(true);
+    highlightActive(meme.id);
+    stopProgressLoop();
+    updateProgress();
+  };
+  audio.onpause = () => {
+    setToggleIcon(false);
+    highlightActive(meme.id);
+    stopProgressLoop();
+    updateProgress();
+  };
+  audio.onended = () => {
+    setToggleIcon(false);
+    highlightActive(null);
+    stopProgressLoop();
+    updateProgress();
+  };
+  audio.onloadedmetadata = () => {
+    npDur.textContent = fmtTime(audio.duration);
+  };
+}
+
+function showPlayError(meme, msg) {
+  npLabel.textContent = msg || ('Could not play: ' + meme.label);
+  npBar.classList.add('show');
+  highlightActive(null);
+}
+
+function startMeme(meme, fromStart = true) {
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.onplay = currentAudio.onpause = currentAudio.onended = currentAudio.onloadedmetadata = null;
+  }
+  currentAudio = new Audio('sounds/' + meme.file);
+  currentAudio.volume = volEl.value / 100;
+  currentMemeId = meme.id;
+  currentAudio.onerror = () => showPlayError(meme, 'Sound file missing — refresh the page');
+  bindAudioEvents(currentAudio, meme);
+  showNowPlaying(meme);
+  if (fromStart) currentAudio.currentTime = 0;
+  currentAudio.play().catch(() => showPlayError(meme, 'Tap the button again (browser blocked sound)'));
+  const btn = buttons.get(meme.id);
+  if (btn) btn.classList.add('playing');
+}
+
+function togglePlayPause() {
+  if (!currentAudio || !currentMemeId) return;
+  if (currentAudio.paused || currentAudio.ended) {
+    if (currentAudio.ended) currentAudio.currentTime = 0;
+    currentAudio.play().catch(() => {});
+  } else {
+    currentAudio.pause();
+  }
+}
+
+function restartCurrent() {
+  if (!currentAudio || !currentMemeId) return;
+  currentAudio.currentTime = 0;
+  currentAudio.play().catch(() => {});
+}
+
+function flash(btn) {
+  btn.classList.add('playing');
+  clearTimeout(btn._flashT);
+  btn._flashT = setTimeout(() => {
+    if (!currentAudio || currentAudio.paused || currentMemeId !== btn.dataset.id) {
+      btn.classList.remove('playing');
+    }
+  }, 200);
+}
+
+function play(id) {
+  const meme = memes.find(m => m.id === id);
+  if (!meme) return;
+  if (currentMemeId === id && currentAudio) {
+    if (currentAudio.paused || currentAudio.ended) {
+      if (currentAudio.ended) currentAudio.currentTime = 0;
+      currentAudio.play().catch(() => {});
+    } else {
+      currentAudio.pause();
+    }
+  } else {
+    startMeme(meme, true);
+  }
+  const btn = buttons.get(id);
+  if (btn) flash(btn);
+}
+
+function render() {
+  grid.innerHTML = '';
+  buttons.clear();
+  const q = searchEl.value.trim().toLowerCase();
+  let visible = 0;
+  memes.forEach(m => {
+    const match = !q || m.label.toLowerCase().includes(q) || m.tag.includes(q) || m.id.toLowerCase().includes(q);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn' + (match ? '' : ' hidden');
+    btn.dataset.id = m.id;
+    btn.innerHTML = `<span class="emoji">${m.emoji}</span><span class="label">${m.label}</span><span class="tag">${m.tag}</span>`;
+    btn.addEventListener('click', () => play(m.id));
+    grid.appendChild(btn);
+    buttons.set(m.id, btn);
+    if (match) visible++;
+  });
+  if (visible === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = 'No memes match that search.';
+    grid.appendChild(empty);
+  }
+}
+
+volEl.addEventListener('input', () => {
+  volVal.textContent = volEl.value + '%';
+  if (currentAudio) currentAudio.volume = volEl.value / 100;
+});
+
+npToggle.addEventListener('click', togglePlayPause);
+npRestart.addEventListener('click', restartCurrent);
+
+npProgressWrap.addEventListener('click', e => {
+  if (!currentAudio || !isFinite(currentAudio.duration)) return;
+  const rect = npProgressWrap.getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  currentAudio.currentTime = ratio * currentAudio.duration;
+  updateProgress();
+});
+
+searchEl.addEventListener('input', render);
+
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea')) return;
+  const m = memes.find(x => x.key === e.key);
+  if (m) { e.preventDefault(); play(m.id); }
+});
+
+render();
+
+(function initBackToChat() {
+  const back = document.getElementById('backToChat');
+  if (!back) return;
+  const room = new URLSearchParams(location.search).get('room')
+    || sessionStorage.getItem('tpp-return-room');
+  if (room) {
+    back.href = '/?room=' + encodeURIComponent(room);
+    back.title = 'Back to room ' + room;
+  }
+})();
+</script>
+</body>
+</html>
