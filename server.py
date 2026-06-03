@@ -100,8 +100,9 @@ def _load_dotenv() -> None:
         val = val.strip().strip("'\"")
         if key and key not in os.environ:
             os.environ[key] = val
-_MAX_HISTORY = 200
+_MAX_HISTORY = 300
 _MAX_UPLOAD = 10 * 1024 * 1024
+_HISTORY_FILE = ROOT / "chat-history.json"
 _history: dict[str, list[str]] = {}
 _rooms: dict[str, set[web.WebSocketResponse]] = {}
 # room -> user id -> {name, expires}
@@ -183,6 +184,28 @@ def _is_chat_payload(data: dict) -> bool:
     return bool(data.get("text") or data.get("fileUrl"))
 
 
+def _load_history() -> None:
+    global _history
+    if not _HISTORY_FILE.is_file():
+        return
+    try:
+        data = json.loads(_HISTORY_FILE.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            _history = {k: v for k, v in data.items() if isinstance(v, list)}
+    except (OSError, json.JSONDecodeError):
+        _history = {}
+
+
+def _save_history() -> None:
+    try:
+        _HISTORY_FILE.write_text(
+            json.dumps(_history, ensure_ascii=False, separators=(",", ":")),
+            encoding="utf-8",
+        )
+    except OSError:
+        pass
+
+
 def _remember_chat(room: str, payload: str) -> None:
     try:
         data = json.loads(payload)
@@ -196,6 +219,7 @@ def _remember_chat(room: str, payload: str) -> None:
     hist.append(payload)
     if len(hist) > _MAX_HISTORY:
         _history[room] = hist[-_MAX_HISTORY:]
+    _save_history()
 
 
 async def _push_to_all(room: str, payload: str) -> None:
@@ -792,6 +816,7 @@ def main() -> None:
     _load_dotenv()
     _load_ai_profiles()
     _load_room_meta()
+    _load_history()
     UPLOADS.mkdir(parents=True, exist_ok=True)
     permanent = _detect_public_base_url()
     if permanent:

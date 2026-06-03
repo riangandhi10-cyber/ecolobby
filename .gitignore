@@ -3,4 +3,5 @@ uploads/
 logs/
 ai-profiles.json
 room-meta.json
+chat-history.json
 live-public-url.json

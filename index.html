@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
 <title>EcoLobby</title>
 <meta name="application-name" content="EcoLobby"/>
 <link rel="icon" type="image/png" href="logo.png"/>
@@ -17,20 +17,24 @@
   --green:#3ecf8e;--red:#f87171;
   --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;--radius:12px;
 }
-body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh;height:100dvh;overflow:hidden;display:flex;}
 
 /* ── SETUP OVERLAY ── */
 #setup-overlay{
   position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);
   display:flex;align-items:center;justify-content:center;z-index:100;
   animation:fadeIn 0.2s ease both;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:16px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
 }
 #setup-overlay.hidden{display:none;}
 #setup-box{
   background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);
   padding:28px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:18px;
-  animation:fadeUp 0.25s ease both;
+  animation:fadeUp 0.25s ease both;margin:auto;flex-shrink:0;
 }
+.setup-scroll{display:flex;flex-direction:column;gap:18px;min-height:0;}
+.setup-actions{display:flex;flex-direction:column;gap:10px;flex-shrink:0;}
 .brand-logo{display:block;object-fit:contain;margin-left:auto;margin-right:auto;}
 .brand-logo--setup{width:min(120px,40vw);height:auto;margin-bottom:4px;}
 .brand-logo--home{width:min(160px,50vw);height:auto;margin-bottom:8px;}
@@ -56,9 +60,34 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
 .max-desc{font-size:13px;color:var(--muted);line-height:1.4;}
 .max-note{font-size:11px;color:var(--muted);background:var(--surface2);border-radius:7px;padding:8px 11px;line-height:1.5;}
 .max-note b{color:var(--text);font-weight:500;}
-.primary-btn{background:var(--accent);border:none;border-radius:8px;color:#fff;cursor:pointer;font-family:var(--font);font-size:14px;font-weight:500;padding:11px;transition:opacity 0.15s,transform 0.1s;width:100%;}
+.primary-btn{
+  background:var(--accent);border:none;border-radius:8px;color:#fff;cursor:pointer;
+  font-family:var(--font);font-size:14px;font-weight:500;padding:11px;
+  transition:opacity 0.15s,transform 0.1s;width:100%;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
 .primary-btn:hover{opacity:0.88;}.primary-btn:active{transform:scale(0.98);}
 .error-msg{font-size:12px;color:var(--red);text-align:center;min-height:14px;margin-top:-6px;}
+.saved-chats-wrap{display:flex;flex-direction:column;gap:8px;margin-top:-6px;}
+.saved-chats-wrap.hidden{display:none;}
+.saved-chats-list{
+  display:flex;flex-direction:column;gap:6px;max-height:160px;overflow-y:auto;
+  padding:2px;border-radius:8px;scrollbar-width:thin;
+}
+.saved-chats-list::-webkit-scrollbar{width:4px;}
+.saved-chats-list::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:99px;}
+.saved-chat-item{
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;
+  text-align:left;padding:10px 12px;border-radius:8px;background:var(--surface2);
+  border:1px solid var(--border2);cursor:pointer;font-family:var(--font);
+  transition:border-color 0.15s,background 0.15s;
+}
+.saved-chat-item:hover{border-color:var(--accent-border);background:var(--accent-dim);}
+.saved-chat-item.selected{border-color:var(--accent);background:var(--accent-dim);}
+.saved-chat-title{font-size:14px;font-weight:500;color:var(--text);line-height:1.3;}
+.saved-chat-code{font-size:11px;font-family:var(--mono);color:var(--muted);letter-spacing:0.06em;}
+.saved-chat-preview{font-size:12px;color:var(--muted);line-height:1.35;margin-top:2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;}
 .avatar-studio{display:flex;flex-direction:column;gap:10px;}
 .avatar-studio-top{display:flex;align-items:center;justify-content:center;gap:10px;}
 .avatar-preview-lg{
@@ -115,9 +144,10 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
 
 /* ── ROOMS SIDEBAR ── */
 #rooms-sidebar{
-  width:72px;flex-shrink:0;background:#0d0d0f;border-right:1px solid var(--border);
+  width:80px;flex-shrink:0;background:#0d0d0f;border-right:1px solid var(--border);
   display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:6px;
-  overflow:hidden;
+  overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  min-height:0;max-height:100dvh;overscroll-behavior:contain;
 }
 .sidebar-rooms{
   flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;
@@ -152,6 +182,41 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
 .ai-sidebar-btn.open{border-color:var(--accent);color:var(--accent);background:var(--accent-dim);}
 .ai-sidebar-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;}
 a.ai-sidebar-btn{text-decoration:none;font-size:17px;line-height:1;}
+.sidebar-plant-fab{
+  position:fixed;z-index:106;
+  left:max(86px,calc(80px + env(safe-area-inset-left)));
+  bottom:max(62px,calc(env(safe-area-inset-bottom) + 52px));
+  display:flex;align-items:center;justify-content:center;
+  width:62px;height:62px;text-decoration:none;
+  border-radius:18px;
+  background:linear-gradient(165deg,#45a866 0%,#2a7a45 55%,#1e5232 100%);
+  border:3px solid #7dff9a;
+  box-shadow:0 0 0 4px rgba(111,207,127,0.25),0 0 20px rgba(111,207,127,0.7),0 6px 24px rgba(0,0,0,0.5);
+  cursor:pointer;transition:transform 0.12s;
+  -webkit-tap-highlight-color:transparent;
+  animation:plant-glow 2s ease-in-out infinite;
+}
+@keyframes plant-glow{
+  0%,100%{box-shadow:0 0 0 4px rgba(111,207,127,0.2),0 0 18px rgba(111,207,127,0.55),0 6px 24px rgba(0,0,0,0.45);}
+  50%{box-shadow:0 0 0 8px rgba(111,207,127,0.45),0 0 28px rgba(111,207,127,0.85),0 6px 28px rgba(0,0,0,0.5);}
+}
+.sidebar-plant-fab:hover{transform:scale(1.08);}
+.sidebar-plant-fab svg{
+  display:block;flex-shrink:0;width:38px;height:38px;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,0.35));
+}
+.plant-point-hint{
+  position:fixed;z-index:107;
+  left:max(86px,calc(80px + env(safe-area-inset-left)));
+  bottom:max(128px,calc(env(safe-area-inset-bottom) + 118px));
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  pointer-events:none;color:#7dff9a;font-size:11px;font-weight:600;
+  text-shadow:0 0 8px rgba(125,255,154,0.8);
+  animation:plant-hint-bob 1.2s ease-in-out infinite;
+}
+.plant-point-hint.hidden{display:none;}
+.plant-point-hint-arrow{font-size:22px;line-height:1;}
+@keyframes plant-hint-bob{0%,100%{transform:translateY(0);}50%{transform:translateY(6px);}}
 
 #ai-panel{
   width:0;flex-shrink:0;background:#131316;border-right:1px solid var(--border);
@@ -204,7 +269,7 @@ a.ai-sidebar-btn{text-decoration:none;font-size:17px;line-height:1;}
 /* tooltip */
 .room-btn-wrap{position:relative;display:flex;}
 .room-tooltip{
-  position:absolute;left:54px;top:50%;transform:translateY(-50%);
+  position:absolute;left:62px;top:50%;transform:translateY(-50%);
   background:#1e1e22;border:1px solid var(--border2);border-radius:7px;
   padding:5px 10px;font-size:12px;color:var(--text);white-space:nowrap;
   pointer-events:none;opacity:0;transition:opacity 0.15s;z-index:50;
@@ -212,12 +277,14 @@ a.ai-sidebar-btn{text-decoration:none;font-size:17px;line-height:1;}
 .room-btn-wrap:hover .room-tooltip{opacity:1;}
 
 /* ── MAIN AREA ── */
-#main{flex:1;display:flex;flex-direction:column;min-width:0;height:100vh;}
+#main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;height:100vh;height:100dvh;overflow:hidden;}
 
 /* empty state */
 #empty-state{
-  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:14px;color:var(--muted);text-align:center;padding:24px;
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  gap:14px;color:var(--muted);text-align:center;padding:24px 20px 100px;
+  min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  width:100%;
   background:radial-gradient(ellipse at center,rgba(124,106,247,0.08) 0%,transparent 60%);
 }
 #empty-state svg{width:56px;height:56px;stroke:var(--accent);opacity:0.5;fill:none;stroke-width:1.4;}
@@ -238,6 +305,57 @@ a.ai-sidebar-btn{text-decoration:none;font-size:17px;line-height:1;}
 .home-app-card .home-app-icon{font-size:28px;line-height:1;}
 .home-app-card .home-app-name{font-size:13px;font-weight:500;}
 .home-app-card .home-app-desc{font-size:11px;color:var(--muted);text-align:center;line-height:1.35;}
+.home-music-hint{
+  font-size:12px;color:var(--muted);line-height:1.55;max-width:300px;margin-top:4px;
+}
+.home-music-hint b{color:var(--text);font-weight:500;}
+.home-music-hint a{color:var(--accent);text-decoration:none;}
+.home-music-hint a:hover{text-decoration:underline;}
+#chill-music-dock{
+  position:fixed;bottom:max(12px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right));
+  z-index:105;width:min(280px,calc(100vw - 24px));
+  background:var(--surface);border:1px solid var(--border2);border-radius:14px;
+  box-shadow:0 10px 40px rgba(0,0,0,0.5);overflow:hidden;
+  display:block!important;
+}
+#chill-music-dock.needs-sound{
+  border-color:var(--accent);
+  box-shadow:0 0 0 2px var(--accent-dim),0 10px 40px rgba(0,0,0,0.5);
+  animation:chill-pulse 2s ease-in-out infinite;
+}
+@keyframes chill-pulse{
+  0%,100%{box-shadow:0 0 0 2px var(--accent-dim),0 10px 40px rgba(0,0,0,0.5);}
+  50%{box-shadow:0 0 0 4px rgba(124,106,247,0.35),0 10px 40px rgba(0,0,0,0.5);}
+}
+#chill-music-dock.collapsed .chill-music-body{display:none;}
+.chill-music-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 10px;border-bottom:1px solid var(--border);background:var(--surface2);
+}
+.chill-music-title{font-size:12px;font-weight:500;color:var(--text);}
+.chill-music-head-btns{display:flex;gap:4px;}
+.chill-mini-btn{
+  background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--muted);
+  cursor:pointer;font-size:10px;padding:4px 8px;font-family:var(--font);touch-action:manipulation;
+}
+.chill-mini-btn:hover{color:var(--text);border-color:var(--border2);}
+.chill-mini-btn.accent{color:var(--accent);border-color:var(--accent-border);}
+.chill-music-body{padding:0;}
+#chill-yt-host{aspect-ratio:16/9;width:100%;min-height:140px;background:#000;position:relative;}
+#chill-yt-host iframe,.home-chill-embed iframe{
+  position:absolute;inset:0;width:100%;height:100%;border:0;display:block;
+}
+.home-chill-player{
+  width:100%;max-width:340px;margin-top:8px;text-align:left;
+}
+.home-chill-player .home-apps-title{margin-bottom:8px;text-align:center;}
+.home-chill-embed{
+  aspect-ratio:16/9;width:100%;border-radius:12px;overflow:hidden;
+  background:#000;border:1px solid var(--border2);position:relative;min-height:160px;
+}
+.home-chill-actions{display:flex;gap:8px;margin-top:8px;justify-content:center;flex-wrap:wrap;}
+.home-app-card.chill-music-card:hover{border-color:var(--accent);}
+.chill-music-card .home-app-icon{background:linear-gradient(135deg,#7c6af7,#5b9bd5);}
 .home-btn{
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   margin-bottom:8px;flex-shrink:0;width:52px;min-height:52px;padding:6px 4px;
@@ -254,7 +372,7 @@ a.ai-sidebar-btn{text-decoration:none;font-size:17px;line-height:1;}
 .header-home-btn:hover{background:rgba(124,106,247,0.28);transform:translateY(-1px);}
 
 /* chat panel */
-#chat-panel{display:none;flex-direction:column;flex:1;min-height:0;background:#0c0c0e;}
+#chat-panel{display:none;flex-direction:column;flex:1;min-height:0;overflow:hidden;background:#0c0c0e;}
 
 #chat-header{
   display:flex;align-items:center;justify-content:space-between;padding:12px 16px;
@@ -291,6 +409,16 @@ a.ai-sidebar-btn{text-decoration:none;font-size:17px;line-height:1;}
 .icon-btn:hover{color:var(--text);border-color:var(--border2);background:var(--surface2);}
 .icon-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;}
 .icon-btn.copied{color:var(--green);border-color:rgba(62,207,142,0.35);}
+.icon-btn.danger:hover{color:var(--red);border-color:rgba(248,113,113,0.4);background:rgba(248,113,113,0.08);}
+.saved-chat-row{display:flex;align-items:stretch;gap:6px;}
+.saved-chat-row .saved-chat-item{flex:1;min-width:0;}
+.saved-chat-delete{
+  flex-shrink:0;width:40px;border-radius:8px;background:var(--surface2);
+  border:1px solid var(--border2);color:var(--muted);cursor:pointer;
+  font-size:16px;line-height:1;touch-action:manipulation;
+  transition:color 0.15s,border-color 0.15s,background 0.15s;
+}
+.saved-chat-delete:hover{color:var(--red);border-color:rgba(248,113,113,0.4);background:rgba(248,113,113,0.1);}
 a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
 #share-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--surface2);border:1px solid var(--border2);border-radius:99px;padding:8px 16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity 0.2s,transform 0.2s;z-index:200;}
 #share-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
@@ -432,6 +560,51 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
 @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
 .msg-in{animation:fadeUp 0.15s ease both;}
+
+/* ── MOBILE ── */
+@media (max-width:640px){
+  #setup-overlay{align-items:flex-start;}
+  #setup-box{
+    padding:16px;gap:0;max-height:calc(100dvh - 32px);
+    max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
+  }
+  .setup-scroll{
+    flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    gap:12px;padding-bottom:8px;margin-right:-4px;padding-right:4px;
+  }
+  .setup-actions{
+    gap:8px;padding-top:10px;margin-top:4px;
+    border-top:1px solid var(--border);
+    position:sticky;bottom:0;background:var(--surface);z-index:2;
+  }
+  .brand-logo--setup{width:min(72px,22vw);margin-bottom:0;}
+  .setup-title{font-size:16px;}
+  .setup-sub{font-size:12px;}
+  .saved-chats-list{max-height:120px;}
+  .avatar-preview-lg{width:72px;height:72px;}
+  .avatar-opts{max-height:80px;}
+  .max-note{padding:6px 9px;font-size:10px;}
+  .primary-btn{min-height:48px;padding:14px 16px;font-size:15px;}
+  .gen-btn,.setup-actions .gen-btn{min-height:44px;padding:10px 14px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+  .setup-box-input{font-size:16px;padding:12px 13px;}
+  #empty-state{padding:16px 14px 110px;justify-content:flex-start;}
+  #empty-state .open-btn{min-height:48px;padding:12px 20px;font-size:15px;touch-action:manipulation;}
+  #main{height:100dvh;}
+  #rooms-sidebar{max-height:100dvh;padding-bottom:80px;}
+  .sidebar-plant-fab{
+    width:56px;height:56px;left:max(78px,calc(72px + env(safe-area-inset-left)));
+    bottom:max(58px,calc(env(safe-area-inset-bottom) + 48px));
+  }
+  .sidebar-plant-fab svg{width:34px;height:34px;}
+  .plant-point-hint{
+    left:max(78px,calc(72px + env(safe-area-inset-left)));
+    bottom:max(120px,calc(env(safe-area-inset-bottom) + 108px));
+    font-size:10px;
+  }
+  .plant-point-hint-arrow{font-size:20px;}
+  #chill-music-dock{width:min(240px,calc(100vw - 20px));bottom:max(8px,env(safe-area-inset-bottom));right:max(8px,env(safe-area-inset-right));}
+  .chill-mini-btn{min-height:36px;padding:6px 10px;font-size:11px;}
+}
 </style>
 </head>
 <body>
@@ -439,38 +612,63 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
 <!-- SETUP OVERLAY -->
 <div id="setup-overlay" class="hidden">
   <div id="setup-box">
-    <img class="brand-logo brand-logo--setup" src="logo.png" width="120" height="120" alt="EcoLobby"/>
-    <div>
-      <div class="setup-title" id="setup-title">EcoLobby</div>
-      <div class="setup-sub" id="setup-sub">Share the code — only people with it can join.</div>
+    <div class="setup-scroll" id="setup-scroll">
+      <img class="brand-logo brand-logo--setup" src="logo.png" width="120" height="120" alt="EcoLobby"/>
+      <div>
+        <div class="setup-title" id="setup-title">EcoLobby</div>
+        <div class="setup-sub" id="setup-sub">Share the code — only people with it can join.</div>
+      </div>
+
+      <div class="field-label">Your name</div>
+      <input id="name-input" class="setup-box-input" type="text" placeholder="Display name…" maxlength="24" autocomplete="name" enterkeyhint="next"/>
+
+      <div id="saved-chats-wrap" class="saved-chats-wrap hidden">
+        <div class="field-label">Your chats</div>
+        <div id="saved-chats-list" class="saved-chats-list" role="list"></div>
+      </div>
+
+      <div class="field-label">Your character</div>
+      <div class="avatar-studio" id="setup-avatar-studio"></div>
+
+      <div class="divider"><div class="divider-line"></div><div class="divider-text">room code</div><div class="divider-line"></div></div>
+      <div class="code-row">
+        <input id="code-input" class="setup-box-input" type="text" placeholder="Enter or generate…" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="next"/>
+        <button type="button" class="gen-btn" id="gen-btn">Generate</button>
+      </div>
+
+      <div class="field-label">Room name</div>
+      <input id="room-name-input" class="setup-box-input" type="text" placeholder="e.g. Study group, Fortnite squad…" maxlength="40" autocomplete="off" enterkeyhint="next"/>
+      <div class="max-note" style="margin-top:-8px">Everyone in this room sees this name. You can change it anytime from this screen.</div>
+
+      <div class="divider"><div class="divider-line"></div><div class="divider-text">group size</div><div class="divider-line"></div></div>
+      <div class="max-row">
+        <input id="max-input" class="setup-box-input max-input" type="number" value="10" min="2" max="100" enterkeyhint="go"/>
+        <div class="max-desc">Max people in this room</div>
+      </div>
+      <div class="max-note"><b>Creating?</b> Set the max and share your code. <b>Joining?</b> Enter their code — max is set by the creator.</div>
     </div>
 
-    <div class="field-label">Your name</div>
-    <input id="name-input" class="setup-box-input" type="text" placeholder="Display name…" maxlength="24" autocomplete="off"/>
-
-    <div class="field-label">Your character</div>
-    <div class="avatar-studio" id="setup-avatar-studio"></div>
-
-    <div class="divider"><div class="divider-line"></div><div class="divider-text">room code</div><div class="divider-line"></div></div>
-    <div class="code-row">
-      <input id="code-input" class="setup-box-input" type="text" placeholder="Enter or generate…" maxlength="20" autocomplete="off" spellcheck="false"/>
-      <button class="gen-btn" id="gen-btn">Generate</button>
+    <div class="setup-actions" id="setup-actions">
+      <div class="error-msg" id="error-msg"></div>
+      <button type="button" class="primary-btn" id="start-btn">Enter Room &rarr;</button>
+      <button type="button" class="gen-btn" id="cancel-btn" style="width:100%;padding:9px;border-radius:8px;display:none;">Cancel</button>
     </div>
+  </div>
+</div>
 
-    <div class="field-label">Room name</div>
-    <input id="room-name-input" class="setup-box-input" type="text" placeholder="e.g. Study group, Fortnite squad…" maxlength="40" autocomplete="off"/>
-    <div class="max-note" style="margin-top:-8px">Everyone in this room sees this name. You can change it anytime from this screen.</div>
-
-    <div class="divider"><div class="divider-line"></div><div class="divider-text">group size</div><div class="divider-line"></div></div>
-    <div class="max-row">
-      <input id="max-input" class="setup-box-input max-input" type="number" value="10" min="2" max="100"/>
-      <div class="max-desc">Max people in this room</div>
+<div id="chill-music-dock" class="needs-sound" aria-label="Chill background music">
+  <div class="chill-music-head">
+    <span class="chill-music-title">Chill music</span>
+    <div class="chill-music-head-btns">
+      <button type="button" class="chill-mini-btn" id="chill-collapse-btn" title="Minimize">−</button>
     </div>
-    <div class="max-note"><b>Creating?</b> Set the max and share your code. <b>Joining?</b> Enter their code — max is set by the creator.</div>
-
-    <div class="error-msg" id="error-msg"></div>
-    <button class="primary-btn" id="start-btn">Enter Room &rarr;</button>
-    <button class="gen-btn" id="cancel-btn" style="width:100%;padding:9px;border-radius:8px;display:none;">Cancel</button>
+  </div>
+  <div class="chill-music-body">
+    <div id="chill-yt-host" aria-label="YouTube chill music player"></div>
+    <div class="chill-music-actions">
+      <button type="button" class="chill-mini-btn accent" id="chill-sound-btn">Turn on sound</button>
+      <button type="button" class="chill-mini-btn" id="chill-pause-btn">Pause</button>
+    </div>
   </div>
 </div>
 
@@ -492,6 +690,21 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
     <svg viewBox="0 0 24 24"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z"/><path d="M5 17l.8 2.4L8 20l-2.2.6L5 23l-.8-2.4L2 20l2.2-.6L5 17z"/><path d="M19 15l.6 1.8L21 17l-1.4.4L19 19l-.6-1.8L17 17l1.4-.4L19 15z"/></svg>
   </button>
 </div>
+
+<div class="plant-point-hint" id="plant-point-hint" aria-hidden="true">
+  <span>tap plant</span>
+  <span class="plant-point-hint-arrow">▼</span>
+</div>
+<a href="https://news.selectaclass.org/clementine" class="sidebar-plant-fab" target="_blank" rel="noopener noreferrer" id="sidebar-plant-link" title="" aria-label=" ">
+  <svg viewBox="0 0 32 32" width="36" height="36" aria-hidden="true">
+    <path fill="#8B5E3C" d="M10 26h12v3H10z"/>
+    <path fill="#A06840" d="M9 23h14c0-2-1.5-4-3.5-4h-7c-2 0-3.5 2-3.5 4z"/>
+    <path fill="#5FD97A" d="M16 6c-3 4-6 5-6 9a6 6 0 0 0 12 0c0-4-3-5-6-9z"/>
+    <path fill="#7AE890" d="M16 4c-1.5 2.5-3.5 3.2-3.5 5.5S16 14 16 14s3.5-2.5 3.5-4.5S17.5 6.5 16 4z"/>
+    <ellipse fill="#4BC96A" cx="11" cy="12" rx="3" ry="5" transform="rotate(-25 11 12)"/>
+    <ellipse fill="#4BC96A" cx="21" cy="12" rx="3" ry="5" transform="rotate(25 21 12)"/>
+  </svg>
+</a>
 
 <aside id="ai-panel" aria-label="AI assistant">
   <div class="ai-panel-head">
@@ -523,9 +736,22 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
     <h3>EcoLobby</h3>
     <p>Create or join a room to start chatting.</p>
     <button class="open-btn" id="empty-join-btn">+ Join or Create Room</button>
+    <div class="home-chill-player" id="home-chill-player">
+      <div class="home-apps-title">Chill music</div>
+      <div class="home-chill-embed" id="home-chill-embed"></div>
+      <div class="home-chill-actions">
+        <button type="button" class="chill-mini-btn accent" id="home-chill-sound-btn">Turn on sound</button>
+        <button type="button" class="chill-mini-btn" id="home-chill-pause-btn">Pause</button>
+      </div>
+    </div>
     <div class="home-apps">
       <div class="home-apps-title">Apps</div>
       <div class="home-apps-grid">
+        <button type="button" class="home-app-card chill-music-card" id="home-app-chill" title="Show chill music player">
+          <span class="home-app-icon">🎵</span>
+          <span class="home-app-name">Chill Music</span>
+          <span class="home-app-desc">Lo-fi · loops forever</span>
+        </button>
         <button type="button" class="home-app-card" id="home-app-chat">
           <span class="home-app-icon">💬</span>
           <span class="home-app-name">Chat</span>
@@ -569,6 +795,9 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
         </button>
         <button type="button" id="clear-chat-btn" class="icon-btn" title="Clear chat on your screen only">
           <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </button>
+        <button type="button" id="delete-room-btn" class="icon-btn danger" title="Delete this chat from your list">
+          <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
         </button>
         <div class="online-pill"><div class="online-dot"></div><span id="online-count">1 online</span></div>
         <div class="you-badge" id="you-badge"></div>
@@ -632,6 +861,8 @@ const CHAT_BRAND=window.CHAT_BRAND_NAME||'EcoLobby';
 const CHAT_BRAND_DOMAIN=window.CHAT_BRAND_DOMAIN||'ecolobby.onrender.com';
 const ECOLOBBY_URL=(window.CHAT_INVITE_BASE||window.CHAT_DEFAULT_URL||'https://ecolobby.onrender.com').replace(/\/$/,'');
 const ROOMS_STORE='chatrooms_list_v9';
+const CHAT_LOGS_STORE='chat_room_logs_v1';
+const MAX_LOCAL_LOG=300;
 const POLL_MS=1500;
 const TYPING_HIDE_MS=3200;
 const TYPING_SEND_MS=900;
@@ -1113,6 +1344,51 @@ function applyRoomHideBefore(room,code){
   room._hideBefore=hide;
   if(hide>(room._since||0)) room._since=hide;
 }
+function persistAllRoomLogs(){
+  const out={};
+  rooms.forEach((room,code)=>{
+    const msgs=(room.log||[]).filter(isChatMsg).slice(-MAX_LOCAL_LOG);
+    if(msgs.length) out[normalizeRoomCode(code)]={messages:msgs,updated:Date.now()};
+  });
+  try{localStorage.setItem(CHAT_LOGS_STORE,JSON.stringify(out));}catch(e){}
+}
+function loadStoredRoomLog(code){
+  try{
+    const all=JSON.parse(localStorage.getItem(CHAT_LOGS_STORE)||'{}');
+    const entry=all[normalizeRoomCode(code)];
+    return entry&&Array.isArray(entry.messages)?entry.messages:[];
+  }catch{return [];}
+}
+function schedulePersistRoomLogs(){
+  if(_persistLogsTimer) clearTimeout(_persistLogsTimer);
+  _persistLogsTimer=setTimeout(()=>{persistAllRoomLogs();_persistLogsTimer=null;},400);
+}
+let _persistLogsTimer=null;
+async function bootstrapRoomHistory(code){
+  const room=rooms.get(code);
+  if(!room||room._bootstrapped) return;
+  const cached=loadStoredRoomLog(code);
+  cached.sort((a,b)=>(Number(a.ts)||0)-(Number(b.ts)||0));
+  cached.forEach(m=>ingestMsg(code,m,true));
+  try{
+    const res=await fetch(apiRoom(code)+'/poll?since='+(room._since||0),{cache:'no-store'});
+    if(res.ok){
+      const data=await res.json();
+      (data.messages||[]).forEach(m=>{
+        ingestMsg(code,m,true);
+        const ts=Number(m.ts)||0;
+        if(ts>(room._since||0)) room._since=ts;
+      });
+      if(data.displayName) applyRoomMeta(code,data.displayName);
+      room._pollOkAt=Date.now();
+    }
+  }catch(e){
+    reportClientError('History load failed',{room:code,err:String(e)},'bootstrap');
+  }
+  room._bootstrapped=true;
+  persistAllRoomLogs();
+  if(activeCode===code) renderRoomLog(code);
+}
 function ingestMsg(code,m,fromNetwork){
   const room=rooms.get(code);
   if(!room||!isChatMsg(m)||alreadySeen(room,m)) return;
@@ -1131,6 +1407,7 @@ function ingestMsg(code,m,fromNetwork){
     room.unread=(room.unread||0)+1;
     updateSidebarBtn(code);
   }
+  schedulePersistRoomLogs();
 }
 function formatDateLabel(ts){
   const d=new Date(Number(ts)||Date.now());
@@ -1472,6 +1749,54 @@ function saveRoomList(){
   });
   localStorage.setItem(ROOMS_STORE,JSON.stringify(list));
 }
+function removeRoomFromSavedList(code){
+  const c=normalizeRoomCode(code);
+  const list=loadRoomList().filter(r=>normalizeRoomCode(r.code)!==c);
+  localStorage.setItem(ROOMS_STORE,JSON.stringify(list));
+}
+function removeRoomChatLog(code){
+  const c=normalizeRoomCode(code);
+  try{
+    const all=JSON.parse(localStorage.getItem(CHAT_LOGS_STORE)||'{}');
+    delete all[c];
+    localStorage.setItem(CHAT_LOGS_STORE,JSON.stringify(all));
+  }catch(e){}
+}
+function removeRoomLocalData(code){
+  removeRoomFromSavedList(code);
+  removeRoomChatLog(code);
+  localStorage.removeItem(roomHideKey(code));
+}
+function teardownRoomConnection(code){
+  const room=rooms.get(code);
+  if(!room) return;
+  if(myName) wsSendRoom(code,withSender({type:'leave'}));
+  room._leave=true;
+  if(room._pollTimer) clearInterval(room._pollTimer);
+  room._pollOn=false;
+  if(room.ws){try{room.ws.close();}catch(e){}}
+  rooms.delete(code);
+}
+function deleteChatRoom(code){
+  code=normalizeRoomCode(code);
+  if(!code||code.length<4) return;
+  const room=rooms.get(code);
+  const label=(room&&room.displayName)||code;
+  if(!confirm('Delete "'+label+'" from your chats?\n\nRemoves this room from your list and clears saved messages on this device. Other people can still use the room.')) return;
+  teardownRoomConnection(code);
+  removeRoomLocalData(code);
+  const wasActive=activeCode===code;
+  if(wasActive){
+    activeCode=null;
+    const remaining=[...rooms.keys()];
+    if(remaining.length) switchRoom(remaining[0]);
+    else showHome();
+  }
+  saveRoomList();
+  renderSidebar();
+  renderSavedChatsSetup();
+  showShareToast('Chat deleted');
+}
 
 function loadRoomList(){
   try{
@@ -1483,6 +1808,97 @@ function loadRoomList(){
       displayName:(r.displayName||'').trim().slice(0,40)||'',
     }));
   }catch{return [];}
+}
+function getSavedChatsForSetup(){
+  const seen=new Set();
+  const out=[];
+  loadRoomList().forEach(r=>{
+    const code=normalizeRoomCode(r.code);
+    if(!code||code.length<4||seen.has(code)) return;
+    seen.add(code);
+    out.push({code,max:r.max||10,displayName:(r.displayName||'').trim()});
+  });
+  try{
+    const logs=JSON.parse(localStorage.getItem(CHAT_LOGS_STORE)||'{}');
+    Object.keys(logs).forEach(raw=>{
+      const code=normalizeRoomCode(raw);
+      if(code.length>=4&&!seen.has(code)){
+        seen.add(code);
+        out.push({code,max:10,displayName:''});
+      }
+    });
+  }catch(e){}
+  return out;
+}
+function lastPreviewForRoom(code){
+  try{
+    const logs=JSON.parse(localStorage.getItem(CHAT_LOGS_STORE)||'{}');
+    const msgs=(logs[normalizeRoomCode(code)]||{}).messages||[];
+    const last=msgs[msgs.length-1];
+    if(!last) return '';
+    const t=(last.text||'').trim();
+    if(t) return t.length>56?t.slice(0,56)+'…':t;
+    if(last.fileUrl) return 'Attachment';
+  }catch(e){}
+  return '';
+}
+let _setupSavedChatPick=null;
+function selectSavedChat(code,max,displayName){
+  _setupSavedChatPick=normalizeRoomCode(code);
+  document.getElementById('code-input').value=code;
+  document.getElementById('max-input').value=String(max||10);
+  const roomNameInput=document.getElementById('room-name-input');
+  if(roomNameInput) roomNameInput.value=displayName||'';
+  if(!displayName) fetchRoomMeta(code).then(n=>{if(n&&roomNameInput) roomNameInput.value=n;});
+  syncSetupRoomNameField();
+  renderSavedChatsSetup();
+}
+function renderSavedChatsSetup(){
+  const wrap=document.getElementById('saved-chats-wrap');
+  const listEl=document.getElementById('saved-chats-list');
+  if(!wrap||!listEl) return;
+  const name=(document.getElementById('name-input')?.value||'').trim();
+  const editing=document.getElementById('setup-title')?.textContent==='Room settings';
+  const saved=getSavedChatsForSetup();
+  if(editing||!saved.length||!name){
+    wrap.classList.add('hidden');
+    return;
+  }
+  wrap.classList.remove('hidden');
+  const activeCode=normalizeRoomCode(document.getElementById('code-input')?.value||'');
+  listEl.innerHTML='';
+  saved.forEach(({code,max,displayName})=>{
+    const row=document.createElement('div');
+    row.className='saved-chat-row';
+    row.setAttribute('role','listitem');
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='saved-chat-item'+((activeCode===code||_setupSavedChatPick===code)?' selected':'');
+    const title=displayName||code;
+    const preview=lastPreviewForRoom(code);
+    btn.innerHTML=
+      '<span class="saved-chat-title">'+escHtml(title)+'</span>'
+      +'<span class="saved-chat-code">'+escHtml(code)+'</span>'
+      +(preview?'<span class="saved-chat-preview">'+escHtml(preview)+'</span>':'');
+    btn.onclick=()=>{
+      selectSavedChat(code,max,displayName);
+      const n=(document.getElementById('name-input').value||'').trim();
+      if(n) handleStart();
+    };
+    const del=document.createElement('button');
+    del.type='button';
+    del.className='saved-chat-delete';
+    del.title='Delete this chat';
+    del.setAttribute('aria-label','Delete chat '+title);
+    del.textContent='×';
+    del.onclick=e=>{
+      e.stopPropagation();
+      deleteChatRoom(code);
+    };
+    row.appendChild(btn);
+    row.appendChild(del);
+    listEl.appendChild(row);
+  });
 }
 
 // ── WS PER ROOM (relay on this server — /ws?room=CODE) ─────────────────────
@@ -1775,6 +2191,124 @@ function showHome(){
   setAiPanelOpen(false);
   updateHomePublicLink();
   renderSidebar();
+  refreshChillPlayers();
+  ensureChillMusic();
+}
+
+// ── CHILL MUSIC (YouTube embed — visible on home + corner while chatting) ─
+const CHILL_VIDEO_ID='WzPqe_VFOYg';
+const CHILL_SOUND_STORE='ecolobby_chill_sound';
+const CHILL_PAUSED_STORE='ecolobby_chill_paused';
+let _chillUserPaused=localStorage.getItem(CHILL_PAUSED_STORE)==='1';
+let _chillMusicInited=false;
+
+function chillEmbedSrc(opts){
+  const muted=opts.muted!==false;
+  const autoplay=opts.autoplay!==false;
+  const q=new URLSearchParams({
+    autoplay:autoplay?'1':'0',
+    mute:muted?'1':'0',
+    loop:'1',
+    playlist:CHILL_VIDEO_ID,
+    playsinline:'1',
+    controls:'1',
+    rel:'0',
+    modestbranding:'1',
+    enablejsapi:'1',
+  });
+  return 'https://www.youtube-nocookie.com/embed/'+CHILL_VIDEO_ID+'?'+q.toString();
+}
+function mountChillIframe(hostId){
+  const host=document.getElementById(hostId);
+  if(!host) return null;
+  let iframe=host.querySelector('iframe');
+  if(!iframe){
+    iframe=document.createElement('iframe');
+    iframe.title='Chill music';
+    iframe.setAttribute('allow','accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+    iframe.setAttribute('allowfullscreen','');
+    iframe.loading='eager';
+    host.appendChild(iframe);
+  }
+  return iframe;
+}
+function refreshChillPlayers(){
+  if(_chillUserPaused){
+    ['chill-yt-host','home-chill-embed'].forEach(id=>{
+      const host=document.getElementById(id);
+      if(host) host.innerHTML='';
+    });
+    return;
+  }
+  const soundOn=localStorage.getItem(CHILL_SOUND_STORE)==='1';
+  const src=chillEmbedSrc({muted:!soundOn,autoplay:true});
+  const homeVisible=document.getElementById('empty-state')?.style.display!=='none';
+  if(!homeVisible){
+    const homeHost=document.getElementById('home-chill-embed');
+    if(homeHost) homeHost.innerHTML='';
+  }
+  const hosts=homeVisible?['home-chill-embed','chill-yt-host']:['chill-yt-host'];
+  hosts.forEach(id=>{
+    const iframe=mountChillIframe(id);
+    if(iframe&&iframe.src!==src) iframe.src=src;
+  });
+}
+function updateChillUi(){
+  const soundOn=localStorage.getItem(CHILL_SOUND_STORE)==='1';
+  document.querySelectorAll('#chill-sound-btn,#home-chill-sound-btn').forEach(btn=>{
+    btn.textContent=soundOn?'Sound on':'Turn on sound';
+    btn.classList.toggle('accent',!soundOn);
+  });
+  document.querySelectorAll('#chill-pause-btn,#home-chill-pause-btn').forEach(btn=>{
+    btn.textContent=_chillUserPaused?'Resume':'Pause';
+  });
+  const dock=document.getElementById('chill-music-dock');
+  if(dock) dock.classList.toggle('needs-sound',!soundOn&&!_chillUserPaused);
+}
+function enableChillSound(){
+  localStorage.setItem(CHILL_SOUND_STORE,'1');
+  _chillUserPaused=false;
+  localStorage.setItem(CHILL_PAUSED_STORE,'0');
+  document.getElementById('chill-music-dock')?.classList.remove('collapsed');
+  refreshChillPlayers();
+  updateChillUi();
+  showShareToast('Chill music — sound on');
+}
+function toggleChillPause(){
+  _chillUserPaused=!_chillUserPaused;
+  localStorage.setItem(CHILL_PAUSED_STORE,_chillUserPaused?'1':'0');
+  refreshChillPlayers();
+  updateChillUi();
+}
+function ensureChillMusic(){
+  if(_chillUserPaused) return;
+  refreshChillPlayers();
+}
+function showChillDock(){
+  const dock=document.getElementById('chill-music-dock');
+  if(!dock) return;
+  dock.classList.remove('collapsed','hidden');
+  dock.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function initChillMusic(){
+  if(_chillMusicInited) return;
+  _chillMusicInited=true;
+  updateChillUi();
+  refreshChillPlayers();
+  document.getElementById('chill-sound-btn')?.addEventListener('click',enableChillSound);
+  document.getElementById('home-chill-sound-btn')?.addEventListener('click',enableChillSound);
+  document.getElementById('chill-pause-btn')?.addEventListener('click',toggleChillPause);
+  document.getElementById('home-chill-pause-btn')?.addEventListener('click',toggleChillPause);
+  document.getElementById('chill-collapse-btn')?.addEventListener('click',()=>{
+    const dock=document.getElementById('chill-music-dock');
+    dock?.classList.toggle('collapsed');
+    const btn=document.getElementById('chill-collapse-btn');
+    if(btn) btn.textContent=dock?.classList.contains('collapsed')?'+':'−';
+  });
+  document.getElementById('home-app-chill')?.addEventListener('click',()=>{
+    showChillDock();
+    document.getElementById('home-chill-player')?.scrollIntoView({behavior:'smooth',block:'center'});
+  });
 }
 
 // ── ROOM SWITCHING ─────────────────────────────────────────────────────────
@@ -1802,6 +2336,9 @@ function switchRoom(code){
   updateRoomState(code);
   renderMembersBar(code);
   renderSidebar();
+  bootstrapRoomHistory(code);
+  refreshChillPlayers();
+  ensureChillMusic();
 }
 
 // ── JOIN ROOM ──────────────────────────────────────────────────────────────
@@ -1809,6 +2346,7 @@ function joinRoom(name,code,max,displayName){
   code=normalizeRoomCode(code);
   myName=name.trim();
   localStorage.setItem('chatroom_myname',myName);
+  localStorage.setItem('chatroom_lastname',myName);
   syncAiNameFromChat();
   const friendly=(displayName||'').trim().slice(0,40);
 
@@ -1824,10 +2362,11 @@ function joinRoom(name,code,max,displayName){
     if(!existing._pollOn) startPoll(code);
     if(friendly) saveRoomMeta(code,friendly,myName);
     else fetchRoomMeta(code).then(n=>{if(n) applyRoomMeta(code,n);});
+    bootstrapRoomHistory(code);
     return;
   }
 
-  const room={code,max,displayName:friendly||'',ws:null,online:new Map(),unread:0,seen:new Set(),log:[],_since:0};
+  const room={code,max,displayName:friendly||'',ws:null,online:new Map(),unread:0,seen:new Set(),log:[],_since:0,_bootstrapped:false};
   applyRoomHideBefore(room,code);
   upsertOnline(room,myId,{name:myName,avatar:wireAvatar(myAvatar)});
   rooms.set(code,room);
@@ -1841,6 +2380,7 @@ function joinRoom(name,code,max,displayName){
   startPoll(code);
   if(friendly) saveRoomMeta(code,friendly,myName);
   else fetchRoomMeta(code).then(n=>{if(n) applyRoomMeta(code,n);});
+  bootstrapRoomHistory(code);
 }
 
 // ── MESSAGES ──────────────────────────────────────────────────────────────
@@ -1907,6 +2447,7 @@ function clearRoomChat(){
   document.getElementById('messages').innerHTML='';
   appendSystem('messages','You cleared your view of the chat');
   showShareToast('Cleared for you');
+  persistAllRoomLogs();
 }
 function dispatchChatMsg(m){
   if(!activeCode||!isChatMsg(m)) return;
@@ -1981,7 +2522,9 @@ function openSetup(editCode){
   const nameInput=document.getElementById('name-input');
   const codeInput=document.getElementById('code-input');
   const roomNameInput=document.getElementById('room-name-input');
-  if(nameInput) nameInput.value=myName||'';
+  if(nameInput){
+    nameInput.value=myName||localStorage.getItem('chatroom_lastname')||'';
+  }
   if(codeInput){
     if(editing) codeInput.value=editing;
     else if(!codeInput.value.trim()) codeInput.value=randomCode();
@@ -1998,8 +2541,18 @@ function openSetup(editCode){
   if(startBtn) startBtn.textContent=editing?'Save & return \u2192':'Enter Room \u2192';
   const err=document.getElementById('error-msg');
   if(err) err.textContent='';
+  if(!editing) _setupSavedChatPick=null;
+  renderSavedChatsSetup();
   const focusEl=roomNameInput&&editing?roomNameInput:(myName&&codeInput?codeInput:nameInput);
   if(focusEl) focusEl.focus();
+  scrollSetupActionsIntoView();
+}
+function scrollSetupActionsIntoView(){
+  const actions=document.getElementById('setup-actions');
+  if(!actions||window.matchMedia('(min-width:641px)').matches) return;
+  requestAnimationFrame(()=>{
+    actions.scrollIntoView({block:'end',behavior:'smooth'});
+  });
 }
 function closeSetup(){
   document.getElementById('setup-overlay').classList.add('hidden');
@@ -2013,9 +2566,11 @@ async function signOut(){
       if(room.ws){try{room.ws.close();}catch(e){}}
     });
   }
+  persistAllRoomLogs();
   saveRoomList();
   rooms.clear();
   activeCode=null;
+  if(myName) localStorage.setItem('chatroom_lastname',myName);
   myName='';
   localStorage.removeItem('chatroom_myname');
   await resetAiAssistant();
@@ -2439,13 +2994,14 @@ function clearAiChat(){
     setInterval(()=>refreshPublicUrl().then(()=>{updateConnBanner();updateHomePublicLink();}),30000);
   }
   renderSidebar();
+  initChillMusic();
   // restore rooms from localStorage (reconnect them)
   const saved=loadRoomList();
   if(saved.length>0&&myName){
     saved.forEach(({code,max,displayName})=>{
       code=normalizeRoomCode(code);
       if(!rooms.has(code)){
-        const room={code,max,displayName:(displayName||'').trim(),ws:null,online:new Map(),unread:0,seen:new Set(),log:[],_since:0};
+        const room={code,max,displayName:(displayName||'').trim(),ws:null,online:new Map(),unread:0,seen:new Set(),log:[],_since:0,_bootstrapped:false};
         applyRoomHideBefore(room,code);
         upsertOnline(room,myId,{name:myName,avatar:wireAvatar(myAvatar)});
         rooms.set(code,room);
@@ -2453,6 +3009,7 @@ function clearAiChat(){
         startRoomTimers(code);
         startPoll(code);
         fetchRoomMeta(code).then(n=>{if(n) applyRoomMeta(code,n);});
+        bootstrapRoomHistory(code);
       }
     });
     renderSidebar();
@@ -2470,6 +3027,18 @@ function clearAiChat(){
   });
 })();
 
+initChillMusic();
+(function initPlantHint(){
+  const hint=document.getElementById('plant-point-hint');
+  const plant=document.getElementById('sidebar-plant-link');
+  if(!hint||!plant) return;
+  if(localStorage.getItem('ecolobby_plant_hint_done')==='1') hint.classList.add('hidden');
+  plant.addEventListener('click',()=>{
+    localStorage.setItem('ecolobby_plant_hint_done','1');
+    hint.classList.add('hidden');
+  });
+})();
+
 // ── EVENTS ─────────────────────────────────────────────────────────────────
 document.getElementById('ai-toggle-btn').onclick=toggleAiPanel;
 document.getElementById('ai-close-btn').onclick=()=>setAiPanelOpen(false);
@@ -2484,6 +3053,7 @@ document.getElementById('ai-input').addEventListener('input',function(){
 });
 document.getElementById('share-btn').onclick=shareRoom;
 document.getElementById('clear-chat-btn').onclick=clearRoomChat;
+document.getElementById('delete-room-btn').onclick=()=>{if(activeCode) deleteChatRoom(activeCode);};
 document.getElementById('sign-out-btn').onclick=signOut;
 document.getElementById('header-avatar').onclick=()=>{if(myName) openAvatarModal();};
 document.getElementById('header-avatar').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&myName){e.preventDefault();openAvatarModal();}};
@@ -2497,11 +3067,28 @@ document.getElementById('home-app-ai').onclick=()=>setAiPanelOpen(true);
 document.getElementById('add-room-btn').onclick=openSetup;
 document.getElementById('empty-join-btn').onclick=openSetup;
 document.getElementById('gen-btn').onclick=()=>{document.getElementById('code-input').value=randomCode();syncSetupRoomNameField();};
-document.getElementById('code-input').addEventListener('input',syncSetupRoomNameField);
+document.getElementById('code-input').addEventListener('input',()=>{syncSetupRoomNameField();renderSavedChatsSetup();});
 document.getElementById('header-room').onclick=()=>{if(activeCode) openSetup(activeCode);};
 document.getElementById('start-btn').onclick=handleStart;
 document.getElementById('cancel-btn').onclick=closeSetup;
-document.getElementById('name-input').onkeydown=e=>{if(e.key==='Enter')document.getElementById('code-input').focus();};
+document.getElementById('name-input').addEventListener('input',renderSavedChatsSetup);
+document.getElementById('name-input').addEventListener('focus',()=>{renderSavedChatsSetup();scrollSetupActionsIntoView();});
+['code-input','room-name-input','max-input'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el) el.addEventListener('focus',scrollSetupActionsIntoView);
+});
+document.getElementById('name-input').onkeydown=e=>{
+  if(e.key==='Enter'){
+    const saved=getSavedChatsForSetup();
+    const name=document.getElementById('name-input').value.trim();
+    if(saved.length===1&&name){
+      selectSavedChat(saved[0].code,saved[0].max,saved[0].displayName);
+      handleStart();
+      return;
+    }
+    document.getElementById('code-input').focus();
+  }
+};
 document.getElementById('code-input').onkeydown=e=>{if(e.key==='Enter')document.getElementById('max-input').focus();};
 document.getElementById('max-input').onkeydown=e=>{if(e.key==='Enter')handleStart();};
 document.getElementById('attach-btn').onclick=()=>document.getElementById('file-input').click();
@@ -2516,6 +3103,17 @@ document.getElementById('msg-input').addEventListener('keydown',sendTypingPulse)
 document.getElementById('msg-input').onkeydown=e=>{if(e.key==='Enter'){const t=e.target.value;e.target.value='';sendMsg(t);}};
 // close overlay on backdrop click
 document.getElementById('setup-overlay').onclick=e=>{if(e.target===document.getElementById('setup-overlay')&&rooms.size>0)closeSetup();};
+if(window.visualViewport){
+  const syncSetupKeyboardInset=()=>{
+    const overlay=document.getElementById('setup-overlay');
+    const actions=document.getElementById('setup-actions');
+    if(!overlay||!actions||overlay.classList.contains('hidden')) return;
+    const kb=Math.max(0,window.innerHeight-window.visualViewport.height-window.visualViewport.offsetTop);
+    actions.style.paddingBottom=kb>60?(kb+12)+'px':'';
+  };
+  window.visualViewport.addEventListener('resize',syncSetupKeyboardInset);
+  window.visualViewport.addEventListener('scroll',syncSetupKeyboardInset);
+}
 </script>
 </body>
 </html>
