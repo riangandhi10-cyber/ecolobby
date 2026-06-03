@@ -225,6 +225,33 @@ a.ai-sidebar-btn{text-decoration:none;font-size:17px;line-height:1;}
 #empty-state p{font-size:14px;line-height:1.6;max-width:280px;}
 #empty-state .open-btn{background:var(--accent);border:none;border-radius:8px;color:#fff;cursor:pointer;font-family:var(--font);font-size:13px;padding:9px 18px;margin-top:4px;transition:opacity 0.15s;}
 #empty-state .open-btn:hover{opacity:0.88;}
+.home-apps{margin-top:20px;width:100%;max-width:320px;}
+.home-apps-title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px;text-align:center;}
+.home-apps-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.home-app-card{
+  display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 12px;
+  background:var(--surface);border:1px solid var(--border2);border-radius:12px;
+  color:var(--text);text-decoration:none;cursor:pointer;font-family:var(--font);
+  transition:border-color 0.15s,background 0.15s,transform 0.12s;
+}
+.home-app-card:hover{border-color:var(--accent-border);background:var(--surface2);transform:translateY(-2px);}
+.home-app-card .home-app-icon{font-size:28px;line-height:1;}
+.home-app-card .home-app-name{font-size:13px;font-weight:500;}
+.home-app-card .home-app-desc{font-size:11px;color:var(--muted);text-align:center;line-height:1.35;}
+.home-btn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  margin-bottom:8px;flex-shrink:0;width:52px;min-height:52px;padding:6px 4px;
+}
+.home-btn .home-btn-label{font-size:9px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;font-family:var(--font);}
+.home-btn svg{stroke:currentColor;flex-shrink:0;}
+.home-btn.active{border-color:var(--accent);color:var(--accent);background:var(--accent-dim);border-radius:16px;}
+.header-home-btn{
+  flex-shrink:0;font-size:12px;font-weight:600;color:var(--accent);
+  background:var(--accent-dim);border:1px solid var(--accent-border);border-radius:8px;
+  padding:6px 12px;cursor:pointer;font-family:var(--font);white-space:nowrap;
+  transition:background 0.15s,transform 0.12s;
+}
+.header-home-btn:hover{background:rgba(124,106,247,0.28);transform:translateY(-1px);}
 
 /* chat panel */
 #chat-panel{display:none;flex-direction:column;flex:1;min-height:0;background:#0c0c0e;}
@@ -381,6 +408,12 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
 #send-btn:disabled{opacity:0.35;cursor:not-allowed;transform:none;}
 #send-btn svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;}
 #file-input{display:none;}
+#chat-credit{
+  flex-shrink:0;text-align:center;padding:6px 14px 10px;
+  font-size:11px;color:var(--muted);letter-spacing:0.02em;
+  background:linear-gradient(0deg,#131316 0%,#16161a 100%);
+  border-top:1px solid var(--border);
+}
 .bubble-img{max-width:min(260px,100%);max-height:220px;border-radius:8px;display:block;}
 .bubble-file{display:inline-block;font-size:13px;text-decoration:underline;word-break:break-all;}
 .msg-row.mine .bubble-file{color:#fff;}
@@ -437,6 +470,10 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
 
 <!-- LAYOUT -->
 <div id="rooms-sidebar">
+  <button type="button" class="room-btn home-btn" id="home-btn" title="Home — all apps">
+    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+    <span class="home-btn-label">Home</span>
+  </button>
   <div id="sidebar-rooms" class="sidebar-rooms">
     <div class="add-room-btn" id="add-room-btn" title="Join or create a room">
       <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -480,6 +517,31 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
     <h3>EcoLobby</h3>
     <p>Create or join a room to start chatting.</p>
     <button class="open-btn" id="empty-join-btn">+ Join or Create Room</button>
+    <div class="home-apps">
+      <div class="home-apps-title">Apps</div>
+      <div class="home-apps-grid">
+        <button type="button" class="home-app-card" id="home-app-chat">
+          <span class="home-app-icon">💬</span>
+          <span class="home-app-name">Chat</span>
+          <span class="home-app-desc">Join or create a room</span>
+        </button>
+        <a href="meme_soundboard.html" class="home-app-card" id="home-app-soundboard">
+          <span class="home-app-icon">🔊</span>
+          <span class="home-app-name">Soundboard</span>
+          <span class="home-app-desc">Meme sounds</span>
+        </a>
+        <a href="street_racer.html" class="home-app-card" id="home-app-game">
+          <span class="home-app-icon">🥒</span>
+          <span class="home-app-name">Pickle Pursuit</span>
+          <span class="home-app-desc">Racing game</span>
+        </a>
+        <button type="button" class="home-app-card" id="home-app-ai">
+          <span class="home-app-icon">✨</span>
+          <span class="home-app-name">AI Assistant</span>
+          <span class="home-app-desc">Ask anything</span>
+        </button>
+      </div>
+    </div>
     <p class="home-public-link" id="home-public-link"></p>
   </div>
 
@@ -487,6 +549,7 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
   <div id="chat-panel">
     <div id="chat-header">
       <div class="header-left">
+        <button type="button" id="header-home-btn" class="header-home-btn" title="All apps">Home</button>
         <div class="header-avatar has-bitmoji" id="header-avatar" title="Customize your character" role="button" tabindex="0"></div>
         <div class="header-info">
           <div class="header-room" id="header-room"></div>
@@ -526,6 +589,7 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
         <button type="button" id="send-btn" title="Send"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
       </div>
     </div>
+    <p id="chat-credit">Chatroom made by Rian Gandhi</p>
   </div>
 </div>
 
@@ -1598,6 +1662,9 @@ function updateSidebarBtn(code){
 }
 
 function renderSidebar(){
+  const homeBtn=document.getElementById('home-btn');
+  const onHome=document.getElementById('empty-state').style.display!=='none';
+  if(homeBtn) homeBtn.classList.toggle('active',onHome);
   const sidebar=document.getElementById('sidebar-rooms');
   sidebar.querySelectorAll('.room-btn-wrap').forEach(el=>el.remove());
   const addBtn=document.getElementById('add-room-btn');
@@ -1621,25 +1688,31 @@ function renderSidebar(){
   });
 }
 
+function appHref(base){
+  let href=base;
+  if(activeCode) href+='?room='+encodeURIComponent(activeCode);
+  return href;
+}
+function bindAppLink(el,base){
+  if(!el) return;
+  el.href=appHref(base);
+  el.onclick=()=>{
+    if(activeCode) sessionStorage.setItem('tpp-return-room',activeCode);
+  };
+}
 function updateGameLink(){
-  const el=document.getElementById('game-link');
-  if(el){
-    let href='street_racer.html';
-    if(activeCode) href+='?room='+encodeURIComponent(activeCode);
-    el.href=href;
-    el.onclick=()=>{
-      if(activeCode) sessionStorage.setItem('tpp-return-room',activeCode);
-    };
-  }
-  const sb=document.getElementById('soundboard-link');
-  if(sb){
-    let href='meme_soundboard.html';
-    if(activeCode) href+='?room='+encodeURIComponent(activeCode);
-    sb.href=href;
-    sb.onclick=()=>{
-      if(activeCode) sessionStorage.setItem('tpp-return-room',activeCode);
-    };
-  }
+  bindAppLink(document.getElementById('game-link'),'street_racer.html');
+  bindAppLink(document.getElementById('soundboard-link'),'meme_soundboard.html');
+  bindAppLink(document.getElementById('home-app-soundboard'),'meme_soundboard.html');
+  bindAppLink(document.getElementById('home-app-game'),'street_racer.html');
+}
+function showHome(){
+  activeCode=null;
+  document.getElementById('empty-state').style.display='flex';
+  document.getElementById('chat-panel').style.display='none';
+  setAiPanelOpen(false);
+  updateHomePublicLink();
+  renderSidebar();
 }
 
 // ── ROOM SWITCHING ─────────────────────────────────────────────────────────
@@ -2267,6 +2340,7 @@ function clearAiChat(){
   refreshAiStatus();
   await refreshPublicUrl();
   updateHomePublicLink();
+  updateGameLink();
   if(isLocalOrigin(location.origin)){
     setInterval(()=>refreshPublicUrl().then(()=>{updateConnBanner();updateHomePublicLink();}),30000);
   }
@@ -2321,6 +2395,10 @@ document.getElementById('header-avatar').onkeydown=e=>{if((e.key==='Enter'||e.ke
 document.getElementById('avatar-modal-cancel').onclick=closeAvatarModal;
 document.getElementById('avatar-modal-done').onclick=()=>{setMyAvatar(_avatarPickDraft);closeAvatarModal();showShareToast('Avatar updated');};
 document.getElementById('avatar-modal').onclick=e=>{if(e.target.id==='avatar-modal') closeAvatarModal();};
+document.getElementById('home-btn').onclick=showHome;
+document.getElementById('header-home-btn').onclick=showHome;
+document.getElementById('home-app-chat').onclick=openSetup;
+document.getElementById('home-app-ai').onclick=()=>setAiPanelOpen(true);
 document.getElementById('add-room-btn').onclick=openSetup;
 document.getElementById('empty-join-btn').onclick=openSetup;
 document.getElementById('gen-btn').onclick=()=>{document.getElementById('code-input').value=randomCode();};
