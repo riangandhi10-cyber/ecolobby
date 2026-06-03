@@ -408,12 +408,13 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
 #send-btn:disabled{opacity:0.35;cursor:not-allowed;transform:none;}
 #send-btn svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;}
 #file-input{display:none;}
-#chat-credit{
-  flex-shrink:0;text-align:center;padding:6px 14px 10px;
-  font-size:11px;color:var(--muted);letter-spacing:0.02em;
+#chat-credit,.home-credit{
+  flex-shrink:0;text-align:center;padding:8px 14px 12px;
+  font-size:12px;color:rgba(240,239,242,0.55);letter-spacing:0.03em;
   background:linear-gradient(0deg,#131316 0%,#16161a 100%);
   border-top:1px solid var(--border);
 }
+#chat-credit strong,.home-credit strong{color:rgba(124,106,247,0.9);font-weight:500;}
 .bubble-img{max-width:min(260px,100%);max-height:220px;border-radius:8px;display:block;}
 .bubble-file{display:inline-block;font-size:13px;text-decoration:underline;word-break:break-all;}
 .msg-row.mine .bubble-file{color:#fff;}
@@ -543,6 +544,7 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
       </div>
     </div>
     <p class="home-public-link" id="home-public-link"></p>
+    <p class="home-credit">Chatroom made by <strong>Rian Gandhi</strong></p>
   </div>
 
   <!-- chat panel -->
@@ -589,7 +591,7 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
         <button type="button" id="send-btn" title="Send"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
       </div>
     </div>
-    <p id="chat-credit">Chatroom made by Rian Gandhi</p>
+    <p id="chat-credit">Chatroom made by <strong>Rian Gandhi</strong></p>
   </div>
 </div>
 
