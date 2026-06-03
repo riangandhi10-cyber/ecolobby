@@ -2,4 +2,5 @@
 uploads/
 logs/
 ai-profiles.json
+room-meta.json
 live-public-url.json

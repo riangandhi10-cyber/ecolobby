@@ -110,6 +110,37 @@ _TYPING_TTL = 3.5
 _ERROR_LOG = ROOT / "logs" / "client-errors.log"
 _recent_errors: list[dict] = []
 _error_dedup: dict[str, float] = {}
+_META_FILE = ROOT / "room-meta.json"
+_room_meta: dict[str, dict] = {}
+
+
+def _load_room_meta() -> None:
+    global _room_meta
+    if not _META_FILE.is_file():
+        return
+    try:
+        data = json.loads(_META_FILE.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            _room_meta = data
+    except (OSError, json.JSONDecodeError):
+        _room_meta = {}
+
+
+def _save_room_meta() -> None:
+    _META_FILE.write_text(json.dumps(_room_meta, ensure_ascii=False, indent=0), encoding="utf-8")
+
+
+def _room_display_name(room: str) -> str:
+    meta = _room_meta.get(room, {})
+    name = str(meta.get("displayName") or "").strip()
+    return name[:40] if name else room
+
+
+def _set_room_display_name(room: str, raw: str) -> str:
+    name = str(raw or "").strip()[:40] or room
+    _room_meta[room] = {"displayName": name, "updated": int(time.time())}
+    _save_room_meta()
+    return name
 
 
 def _set_typing(room: str, user_id: str, name: str) -> None:
@@ -252,9 +283,37 @@ async def api_poll(request: web.Request) -> web.Response:
         {
             "messages": out,
             "typers": _get_typers(room),
+            "displayName": _room_display_name(room),
             "now": int(time.time() * 1000),
         }
     )
+
+
+async def api_room_meta_get(request: web.Request) -> web.Response:
+    room = _norm_room(request.match_info["room"])
+    if not room:
+        raise web.HTTPBadRequest()
+    return web.json_response({"ok": True, "displayName": _room_display_name(room)})
+
+
+async def api_room_meta_post(request: web.Request) -> web.Response:
+    room = _norm_room(request.match_info["room"])
+    if not room:
+        raise web.HTTPBadRequest()
+    try:
+        body = await request.json()
+    except json.JSONDecodeError:
+        raise web.HTTPBadRequest()
+    name = _set_room_display_name(room, str(body.get("displayName") or ""))
+    payload = json.dumps(
+        {
+            "type": "roomMeta",
+            "displayName": name,
+            "by": str(body.get("name") or "")[:40] or None,
+        }
+    )
+    await _push_to_all(room, payload)
+    return web.json_response({"ok": True, "displayName": name})
 
 
 async def api_typing(request: web.Request) -> web.Response:
@@ -732,6 +791,7 @@ async def file_handler(request: web.Request) -> web.FileResponse:
 def main() -> None:
     _load_dotenv()
     _load_ai_profiles()
+    _load_room_meta()
     UPLOADS.mkdir(parents=True, exist_ok=True)
     permanent = _detect_public_base_url()
     if permanent:
@@ -752,6 +812,8 @@ def main() -> None:
     app.router.add_post("/api/room/{room}/send", api_send)
     app.router.add_post("/api/room/{room}/typing", api_typing)
     app.router.add_get("/api/room/{room}/poll", api_poll)
+    app.router.add_get("/api/room/{room}/meta", api_room_meta_get)
+    app.router.add_post("/api/room/{room}/meta", api_room_meta_post)
     app.router.add_post("/api/room/{room}/upload", api_upload)
     app.router.add_get("/uploads/{room}/{name}", upload_serve)
     app.router.add_get("/sounds/{name}", sound_serve)

@@ -270,7 +270,8 @@ a.ai-sidebar-btn{text-decoration:none;font-size:17px;line-height:1;}
   box-shadow:0 2px 8px rgba(0,0,0,0.35);
 }
 .header-info{display:flex;flex-direction:column;gap:2px;min-width:0;}
-.header-room{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-0.02em;}
+.header-room{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-0.02em;cursor:pointer;}
+.header-room:hover{color:var(--accent);}
 .header-meta{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;}
 .header-meta .live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 6px rgba(62,207,142,0.5);}
 .lock-icon{display:none;}
@@ -456,6 +457,10 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
       <button class="gen-btn" id="gen-btn">Generate</button>
     </div>
 
+    <div class="field-label">Room name</div>
+    <input id="room-name-input" class="setup-box-input" type="text" placeholder="e.g. Study group, Fortnite squad…" maxlength="40" autocomplete="off"/>
+    <div class="max-note" style="margin-top:-8px">Everyone in this room sees this name. You can change it anytime from this screen.</div>
+
     <div class="divider"><div class="divider-line"></div><div class="divider-text">group size</div><div class="divider-line"></div></div>
     <div class="max-row">
       <input id="max-input" class="setup-box-input max-input" type="number" value="10" min="2" max="100"/>
@@ -554,7 +559,7 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
         <button type="button" id="header-home-btn" class="header-home-btn" title="All apps">Home</button>
         <div class="header-avatar has-bitmoji" id="header-avatar" title="Customize your character" role="button" tabindex="0"></div>
         <div class="header-info">
-          <div class="header-room" id="header-room"></div>
+          <div class="header-room" id="header-room" title="Click to rename this room"></div>
           <div class="header-meta" id="header-meta"><span class="live-dot"></span><span id="header-meta-text"></span></div>
         </div>
       </div>
@@ -626,7 +631,7 @@ window.CHAT_DEFAULT_URL=window.CHAT_DEFAULT_URL||'https://ecolobby.onrender.com'
 const CHAT_BRAND=window.CHAT_BRAND_NAME||'EcoLobby';
 const CHAT_BRAND_DOMAIN=window.CHAT_BRAND_DOMAIN||'ecolobby.onrender.com';
 const ECOLOBBY_URL=(window.CHAT_INVITE_BASE||window.CHAT_DEFAULT_URL||'https://ecolobby.onrender.com').replace(/\/$/,'');
-const ROOMS_STORE='chatrooms_list_v8';
+const ROOMS_STORE='chatrooms_list_v9';
 const POLL_MS=1500;
 const TYPING_HIDE_MS=3200;
 const TYPING_SEND_MS=900;
@@ -1051,6 +1056,51 @@ function rememberMsg(room,m){
 }
 function alreadySeen(room,m){return room.seen&&room.seen.has(msgKey(m));}
 function apiRoom(code){return '/api/room/'+encodeURIComponent(normalizeRoomCode(code));}
+function roomLabel(room,code){
+  const c=normalizeRoomCode(code);
+  const n=(room&&room.displayName)||'';
+  return (n&&n!==c)?n:c;
+}
+async function fetchRoomMeta(code){
+  const c=normalizeRoomCode(code);
+  if(c.length<4) return null;
+  try{
+    const r=await fetch(apiRoom(c)+'/meta',{cache:'no-store'});
+    if(!r.ok) return null;
+    const d=await r.json();
+    return (d.displayName||'').trim()||null;
+  }catch(e){return null;}
+}
+async function saveRoomMeta(code,displayName,userName){
+  const c=normalizeRoomCode(code);
+  if(c.length<4) return;
+  const name=(displayName||'').trim().slice(0,40)||c;
+  const room=rooms.get(c);
+  if(room) room.displayName=name;
+  try{
+    await fetch(apiRoom(c)+'/meta',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({displayName:name,name:userName||myName||''}),
+    });
+  }catch(e){}
+  if(activeCode===c){
+    updateRoomHeader(c);
+    renderSidebar();
+  }
+}
+function applyRoomMeta(code,displayName){
+  const c=normalizeRoomCode(code);
+  const name=(displayName||'').trim().slice(0,40);
+  if(!name) return;
+  const room=rooms.get(c);
+  if(room){
+    room.displayName=name;
+    if(activeCode===c) updateRoomHeader(c);
+    renderSidebar();
+    saveRoomList();
+  }
+}
 function roomHideKey(code){return 'chat_hide_'+normalizeRoomCode(code);}
 function loadRoomHideBefore(code){
   const t=parseInt(localStorage.getItem(roomHideKey(code))||'0',10);
@@ -1153,6 +1203,7 @@ function startPoll(code){
         if(ts>r._since) r._since=ts;
       });
       if(activeCode===code) applyServerTypers(code,data.typers||[]);
+      if(data.displayName) applyRoomMeta(code,data.displayName);
     }catch(e){
       reportClientError('Poll failed',{room:code,err:String(e)},'poll');
     }
@@ -1417,15 +1468,20 @@ function applyInviteFromUrl(){
 function saveRoomList(){
   const list=[...rooms.keys()].map(code=>{
     const r=rooms.get(code);
-    return {code,max:r.max};
+    return {code,max:r.max,displayName:r.displayName||''};
   });
   localStorage.setItem(ROOMS_STORE,JSON.stringify(list));
 }
 
 function loadRoomList(){
   try{
-    const list=JSON.parse(localStorage.getItem(ROOMS_STORE)||'[]');
-    return list.map(r=>({...r,code:normalizeRoomCode(r.code)}));
+    const raw=localStorage.getItem(ROOMS_STORE)||localStorage.getItem('chatrooms_list_v8')||'[]';
+    const list=JSON.parse(raw);
+    return list.map(r=>({
+      ...r,
+      code:normalizeRoomCode(r.code),
+      displayName:(r.displayName||'').trim().slice(0,40)||'',
+    }));
   }catch{return [];}
 }
 
@@ -1598,6 +1654,8 @@ function handleMsg(code,m){
   } else if(m.type==='ping'){
     upsertOnline(room,pid,m);
     if(isActive){updateRoomState(code);renderMembersBar(code);}
+  } else if(m.type==='roomMeta'){
+    applyRoomMeta(code,m.displayName);
   }
 }
 
@@ -1605,12 +1663,14 @@ function handleMsg(code,m){
 function updateRoomHeader(code){
   const room=rooms.get(code);
   updateMyHeaderAvatar();
-  document.getElementById('header-room').textContent=code;
+  const label=room?roomLabel(room,code):code;
+  document.getElementById('header-room').textContent=label;
   const meta=document.getElementById('header-meta-text');
   if(meta&&room){
     const count=room.online.size;
     const full=count>=room.max;
-    meta.textContent=count+' member'+(count===1?'':'s')+(full?' · Room full':' · Private room');
+    const codeLine=(room.displayName&&room.displayName!==code)?code+' · ':'';
+    meta.textContent=codeLine+count+' member'+(count===1?'':'s')+(full?' · Room full':' · Private room');
   }
 }
 function updateRoomState(code){
@@ -1683,7 +1743,7 @@ function renderSidebar(){
     btn.onclick=()=>switchRoom(code);
     const tip=document.createElement('div');
     tip.className='room-tooltip';
-    tip.textContent='Room: '+code;
+    tip.textContent=(room.displayName&&room.displayName!==code?room.displayName+' ('+code+')':'Room: '+code);
     wrap.appendChild(btn);
     wrap.appendChild(tip);
     sidebar.insertBefore(wrap,addBtn);
@@ -1745,24 +1805,29 @@ function switchRoom(code){
 }
 
 // ── JOIN ROOM ──────────────────────────────────────────────────────────────
-function joinRoom(name,code,max){
+function joinRoom(name,code,max,displayName){
   code=normalizeRoomCode(code);
   myName=name.trim();
   localStorage.setItem('chatroom_myname',myName);
   syncAiNameFromChat();
+  const friendly=(displayName||'').trim().slice(0,40);
 
   if(rooms.has(code)){
     const existing=rooms.get(code);
+    existing.max=max;
+    if(friendly) existing.displayName=friendly;
     applyRoomHideBefore(existing,code);
     upsertOnline(existing,myId,{name:myName,avatar:wireAvatar(myAvatar)});
     closeSetup();
     switchRoom(code);
     if(!roomIsConnected(existing)) connectRoom(code);
     if(!existing._pollOn) startPoll(code);
+    if(friendly) saveRoomMeta(code,friendly,myName);
+    else fetchRoomMeta(code).then(n=>{if(n) applyRoomMeta(code,n);});
     return;
   }
 
-  const room={code,max,ws:null,online:new Map(),unread:0,seen:new Set(),log:[],_since:0};
+  const room={code,max,displayName:friendly||'',ws:null,online:new Map(),unread:0,seen:new Set(),log:[],_since:0};
   applyRoomHideBefore(room,code);
   upsertOnline(room,myId,{name:myName,avatar:wireAvatar(myAvatar)});
   rooms.set(code,room);
@@ -1774,6 +1839,8 @@ function joinRoom(name,code,max){
   connectRoom(code);
   startRoomTimers(code);
   startPoll(code);
+  if(friendly) saveRoomMeta(code,friendly,myName);
+  else fetchRoomMeta(code).then(n=>{if(n) applyRoomMeta(code,n);});
 }
 
 // ── MESSAGES ──────────────────────────────────────────────────────────────
@@ -1891,24 +1958,47 @@ function sendMsg(text){
 }
 
 // ── SETUP MODAL ────────────────────────────────────────────────────────────
-function openSetup(){
+function syncSetupRoomNameField(){
+  const codeInput=document.getElementById('code-input');
+  const roomNameInput=document.getElementById('room-name-input');
+  if(!codeInput||!roomNameInput) return;
+  const code=normalizeRoomCode(codeInput.value);
+  const room=rooms.get(code);
+  if(room&&room.displayName) roomNameInput.value=room.displayName;
+  else if(!roomNameInput.value.trim()) roomNameInput.placeholder='e.g. Study group, Fortnite squad…';
+}
+function openSetup(editCode){
   const overlay=document.getElementById('setup-overlay');
   if(!overlay) return;
   overlay.classList.remove('hidden');
+  const editing=editCode||activeCode||'';
   const titleEl=document.getElementById('setup-title');
   const subEl=document.getElementById('setup-sub');
-  if(titleEl) titleEl.textContent=CHAT_BRAND;
-  if(subEl) subEl.textContent='Pick your character, enter your name, and create or join a room code.';
+  if(titleEl) titleEl.textContent=editing?'Room settings':CHAT_BRAND;
+  if(subEl) subEl.textContent=editing
+    ?'Change the room name, code, or max people — then tap Enter Room.'
+    :'Pick your character, name your room, and create or join a code.';
   const nameInput=document.getElementById('name-input');
   const codeInput=document.getElementById('code-input');
+  const roomNameInput=document.getElementById('room-name-input');
   if(nameInput) nameInput.value=myName||'';
-  if(codeInput&&!codeInput.value.trim()) codeInput.value=randomCode();
+  if(codeInput){
+    if(editing) codeInput.value=editing;
+    else if(!codeInput.value.trim()) codeInput.value=randomCode();
+  }
+  if(roomNameInput){
+    const room=editing?rooms.get(normalizeRoomCode(editing)):null;
+    roomNameInput.value=(room&&room.displayName)||'';
+    if(editing&&!roomNameInput.value) fetchRoomMeta(editing).then(n=>{if(n) roomNameInput.value=n;});
+  }
   syncAvatarPickerUi(myAvatar);
   const cancelBtn=document.getElementById('cancel-btn');
   if(cancelBtn) cancelBtn.style.display=rooms.size>0?'block':'none';
+  const startBtn=document.getElementById('start-btn');
+  if(startBtn) startBtn.textContent=editing?'Save & return \u2192':'Enter Room \u2192';
   const err=document.getElementById('error-msg');
   if(err) err.textContent='';
-  const focusEl=myName&&codeInput?codeInput:nameInput;
+  const focusEl=roomNameInput&&editing?roomNameInput:(myName&&codeInput?codeInput:nameInput);
   if(focusEl) focusEl.focus();
 }
 function closeSetup(){
@@ -1941,9 +2031,10 @@ async function signOut(){
   openSetup();
 }
 
-function handleStart(){
+async function handleStart(){
   const name=document.getElementById('name-input').value.trim();
   const code=normalizeRoomCode(document.getElementById('code-input').value);
+  const roomName=(document.getElementById('room-name-input')?.value||'').trim().slice(0,40);
   const max=parseInt(document.getElementById('max-input').value)||10;
   const err=document.getElementById('error-msg');
   if(!name){err.textContent='Please enter your name.';return;}
@@ -1951,9 +2042,10 @@ function handleStart(){
   if(max<2||max>100){err.textContent='Max must be between 2 and 100.';return;}
   err.textContent='';
   setMyAvatar(_avatarPickDraft);
-  joinRoom(name,code,max);
-  loadRoomList().forEach(({code:c,max:m})=>{
-    if(c!==code&&c.length>=4) joinRoom(name,c,m);
+  joinRoom(name,code,max,roomName);
+  await saveRoomMeta(code,roomName||code,name);
+  loadRoomList().forEach(({code:c,max:m,displayName:d})=>{
+    if(c!==code&&c.length>=4) joinRoom(name,c,m,d);
   });
   loadAiProfileFromServer().then(()=>{
     syncAiNameFromChat();
@@ -2350,16 +2442,17 @@ function clearAiChat(){
   // restore rooms from localStorage (reconnect them)
   const saved=loadRoomList();
   if(saved.length>0&&myName){
-    saved.forEach(({code,max})=>{
+    saved.forEach(({code,max,displayName})=>{
       code=normalizeRoomCode(code);
       if(!rooms.has(code)){
-        const room={code,max,ws:null,online:new Map(),unread:0,seen:new Set(),log:[],_since:0};
+        const room={code,max,displayName:(displayName||'').trim(),ws:null,online:new Map(),unread:0,seen:new Set(),log:[],_since:0};
         applyRoomHideBefore(room,code);
         upsertOnline(room,myId,{name:myName,avatar:wireAvatar(myAvatar)});
         rooms.set(code,room);
         connectRoom(code);
         startRoomTimers(code);
         startPoll(code);
+        fetchRoomMeta(code).then(n=>{if(n) applyRoomMeta(code,n);});
       }
     });
     renderSidebar();
@@ -2403,7 +2496,9 @@ document.getElementById('home-app-chat').onclick=openSetup;
 document.getElementById('home-app-ai').onclick=()=>setAiPanelOpen(true);
 document.getElementById('add-room-btn').onclick=openSetup;
 document.getElementById('empty-join-btn').onclick=openSetup;
-document.getElementById('gen-btn').onclick=()=>{document.getElementById('code-input').value=randomCode();};
+document.getElementById('gen-btn').onclick=()=>{document.getElementById('code-input').value=randomCode();syncSetupRoomNameField();};
+document.getElementById('code-input').addEventListener('input',syncSetupRoomNameField);
+document.getElementById('header-room').onclick=()=>{if(activeCode) openSetup(activeCode);};
 document.getElementById('start-btn').onclick=handleStart;
 document.getElementById('cancel-btn').onclick=closeSetup;
 document.getElementById('name-input').onkeydown=e=>{if(e.key==='Enter')document.getElementById('code-input').focus();};
