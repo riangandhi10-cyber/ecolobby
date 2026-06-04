@@ -68,14 +68,22 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
 }
 .primary-btn:hover{opacity:0.88;}.primary-btn:active{transform:scale(0.98);}
 .error-msg{font-size:12px;color:var(--red);text-align:center;min-height:14px;margin-top:-6px;}
-.saved-chats-wrap{display:flex;flex-direction:column;gap:8px;margin-top:-6px;}
-.saved-chats-wrap.hidden{display:none;}
-.saved-chats-list{
-  display:flex;flex-direction:column;gap:6px;max-height:160px;overflow-y:auto;
-  padding:2px;border-radius:8px;scrollbar-width:thin;
+.inroom-saved-wrap{
+  flex-shrink:0;border-bottom:1px solid var(--border);
+  background:rgba(124,106,247,0.06);padding:8px 12px 10px;
 }
-.saved-chats-list::-webkit-scrollbar{width:4px;}
-.saved-chats-list::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:99px;}
+.inroom-saved-wrap.hidden{display:none;}
+.inroom-saved-head{
+  font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;
+  margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.inroom-saved-head span{color:var(--text);font-weight:500;text-transform:none;letter-spacing:0;font-size:11px;}
+.inroom-saved-list{
+  display:flex;flex-direction:column;gap:5px;max-height:140px;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;scrollbar-width:thin;
+}
+.inroom-saved-list::-webkit-scrollbar{width:4px;}
+.inroom-saved-list::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:99px;}
 .saved-chat-item{
   display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;
   text-align:left;padding:10px 12px;border-radius:8px;background:var(--surface2);
@@ -560,7 +568,7 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
   .brand-logo--setup{width:min(72px,22vw);margin-bottom:0;}
   .setup-title{font-size:16px;}
   .setup-sub{font-size:12px;}
-  .saved-chats-list{max-height:120px;}
+  .inroom-saved-list{max-height:100px;}
   .avatar-preview-lg{width:72px;height:72px;}
   .avatar-opts{max-height:80px;}
   .max-note{padding:6px 9px;font-size:10px;}
@@ -590,11 +598,6 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
 
       <div class="field-label">Your name</div>
       <input id="name-input" class="setup-box-input" type="text" placeholder="Display name…" maxlength="24" autocomplete="name" enterkeyhint="next"/>
-
-      <div id="saved-chats-wrap" class="saved-chats-wrap hidden">
-        <div class="field-label">Your chats</div>
-        <div id="saved-chats-list" class="saved-chats-list" role="list"></div>
-      </div>
 
       <div class="field-label">Your character</div>
       <div class="avatar-studio" id="setup-avatar-studio"></div>
@@ -761,6 +764,13 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
     </div>
     <div id="conn-banner" class="conn-banner hidden" role="status"></div>
     <div id="members-bar"></div>
+    <div id="inroom-saved-wrap" class="inroom-saved-wrap hidden">
+      <div class="inroom-saved-head">
+        <span>Saved chats</span>
+        <span id="inroom-saved-user"></span>
+      </div>
+      <div id="inroom-saved-list" class="inroom-saved-list" role="list"></div>
+    </div>
     <div id="messages"></div>
     <div id="typing-row" class="typing-row hidden" aria-live="polite">
       <div class="typing-wrap"><div class="typing-bubble"><span></span><span></span><span></span></div></div>
@@ -815,7 +825,9 @@ const CHAT_BRAND=window.CHAT_BRAND_NAME||'EcoLobby';
 const CHAT_BRAND_DOMAIN=window.CHAT_BRAND_DOMAIN||'ecolobby.onrender.com';
 const ECOLOBBY_URL=(window.CHAT_INVITE_BASE||window.CHAT_DEFAULT_URL||'https://ecolobby.onrender.com').replace(/\/$/,'');
 const ROOMS_STORE='chatrooms_list_v9';
-const CHAT_LOGS_STORE='chat_room_logs_v1';
+const ROOMS_BY_USER_STORE='chatrooms_by_user_v1';
+const CHAT_LOGS_STORE='chat_room_logs_v2';
+const CHAT_LOGS_LEGACY='chat_room_logs_v1';
 const MAX_LOCAL_LOG=300;
 const POLL_MS=1500;
 const TYPING_HIDE_MS=3200;
@@ -1298,18 +1310,47 @@ function applyRoomHideBefore(room,code){
   room._hideBefore=hide;
   if(hide>(room._since||0)) room._since=hide;
 }
+function normalizeUserKey(name){
+  return (name||'').trim().toLowerCase().replace(/\s+/g,' ');
+}
+function readChatLogsStore(){
+  try{
+    let all=JSON.parse(localStorage.getItem(CHAT_LOGS_STORE)||'{}');
+    if(!all||typeof all!=='object'||Array.isArray(all)){
+      const legacy=JSON.parse(localStorage.getItem(CHAT_LOGS_LEGACY)||'{}');
+      if(legacy&&typeof legacy==='object'&&!Array.isArray(legacy)&&Object.keys(legacy).length){
+        const u=normalizeUserKey(localStorage.getItem('chatroom_myname')||localStorage.getItem('chatroom_lastname')||'');
+        if(u) all={[u]:legacy};
+        else all={};
+        localStorage.setItem(CHAT_LOGS_STORE,JSON.stringify(all));
+      }else all={};
+    }
+    return all;
+  }catch{return {};}
+}
+function userChatLogsBlob(userKey){
+  if(!userKey) return {};
+  return readChatLogsStore()[userKey]||{};
+}
 function persistAllRoomLogs(){
+  const userKey=normalizeUserKey(myName);
+  if(!userKey) return;
   const out={};
   rooms.forEach((room,code)=>{
     const msgs=(room.log||[]).filter(isChatMsg).slice(-MAX_LOCAL_LOG);
     if(msgs.length) out[normalizeRoomCode(code)]={messages:msgs,updated:Date.now()};
   });
-  try{localStorage.setItem(CHAT_LOGS_STORE,JSON.stringify(out));}catch(e){}
+  try{
+    const all=readChatLogsStore();
+    all[userKey]=out;
+    localStorage.setItem(CHAT_LOGS_STORE,JSON.stringify(all));
+  }catch(e){}
 }
 function loadStoredRoomLog(code){
+  const userKey=normalizeUserKey(myName);
+  if(!userKey) return [];
   try{
-    const all=JSON.parse(localStorage.getItem(CHAT_LOGS_STORE)||'{}');
-    const entry=all[normalizeRoomCode(code)];
+    const entry=userChatLogsBlob(userKey)[normalizeRoomCode(code)];
     return entry&&Array.isArray(entry.messages)?entry.messages:[];
   }catch{return [];}
 }
@@ -1696,23 +1737,49 @@ function applyInviteFromUrl(){
   openSetup();
 }
 
+function readRoomsByUserStore(){
+  try{
+    let store=JSON.parse(localStorage.getItem(ROOMS_BY_USER_STORE)||'{}');
+    if(store&&typeof store==='object'&&!Array.isArray(store)&&Object.keys(store).length) return store;
+  }catch(e){}
+  try{
+    const legacy=JSON.parse(localStorage.getItem(ROOMS_STORE)||localStorage.getItem('chatrooms_list_v8')||'[]');
+    const list=Array.isArray(legacy)?legacy:[];
+    const u=normalizeUserKey(localStorage.getItem('chatroom_myname')||localStorage.getItem('chatroom_lastname')||'');
+    if(u&&list.length){
+      store={[u]:list};
+      localStorage.setItem(ROOMS_BY_USER_STORE,JSON.stringify(store));
+      return store;
+    }
+  }catch(e){}
+  return {};
+}
 function saveRoomList(){
+  const userKey=normalizeUserKey(myName);
+  if(!userKey) return;
   const list=[...rooms.keys()].map(code=>{
     const r=rooms.get(code);
     return {code,max:r.max,displayName:r.displayName||''};
   });
-  localStorage.setItem(ROOMS_STORE,JSON.stringify(list));
+  const store=readRoomsByUserStore();
+  store[userKey]=list;
+  localStorage.setItem(ROOMS_BY_USER_STORE,JSON.stringify(store));
 }
 function removeRoomFromSavedList(code){
+  const userKey=normalizeUserKey(myName);
+  if(!userKey) return;
   const c=normalizeRoomCode(code);
-  const list=loadRoomList().filter(r=>normalizeRoomCode(r.code)!==c);
-  localStorage.setItem(ROOMS_STORE,JSON.stringify(list));
+  const store=readRoomsByUserStore();
+  store[userKey]=(store[userKey]||[]).filter(r=>normalizeRoomCode(r.code)!==c);
+  localStorage.setItem(ROOMS_BY_USER_STORE,JSON.stringify(store));
 }
 function removeRoomChatLog(code){
+  const userKey=normalizeUserKey(myName);
+  if(!userKey) return;
   const c=normalizeRoomCode(code);
   try{
-    const all=JSON.parse(localStorage.getItem(CHAT_LOGS_STORE)||'{}');
-    delete all[c];
+    const all=readChatLogsStore();
+    if(all[userKey]){delete all[userKey][c];}
     localStorage.setItem(CHAT_LOGS_STORE,JSON.stringify(all));
   }catch(e){}
 }
@@ -1748,14 +1815,16 @@ function deleteChatRoom(code){
   }
   saveRoomList();
   renderSidebar();
-  renderSavedChatsSetup();
+  renderInroomSavedChats();
   showShareToast('Chat deleted');
 }
 
-function loadRoomList(){
+function loadRoomList(forName){
+  const userKey=normalizeUserKey(forName!=null?forName:myName);
+  if(!userKey) return [];
   try{
-    const raw=localStorage.getItem(ROOMS_STORE)||localStorage.getItem('chatrooms_list_v8')||'[]';
-    const list=JSON.parse(raw);
+    const store=readRoomsByUserStore();
+    const list=store[userKey]||[];
     return list.map(r=>({
       ...r,
       code:normalizeRoomCode(r.code),
@@ -1763,17 +1832,19 @@ function loadRoomList(){
     }));
   }catch{return [];}
 }
-function getSavedChatsForSetup(){
+function getSavedChatsForUser(forName){
+  const userKey=normalizeUserKey(forName);
+  if(!userKey) return [];
   const seen=new Set();
   const out=[];
-  loadRoomList().forEach(r=>{
+  loadRoomList(forName).forEach(r=>{
     const code=normalizeRoomCode(r.code);
     if(!code||code.length<4||seen.has(code)) return;
     seen.add(code);
     out.push({code,max:r.max||10,displayName:(r.displayName||'').trim()});
   });
   try{
-    const logs=JSON.parse(localStorage.getItem(CHAT_LOGS_STORE)||'{}');
+    const logs=userChatLogsBlob(userKey);
     Object.keys(logs).forEach(raw=>{
       const code=normalizeRoomCode(raw);
       if(code.length>=4&&!seen.has(code)){
@@ -1784,10 +1855,11 @@ function getSavedChatsForSetup(){
   }catch(e){}
   return out;
 }
-function lastPreviewForRoom(code){
+function lastPreviewForRoom(code,forName){
+  const userKey=normalizeUserKey(forName!=null?forName:myName);
+  if(!userKey) return '';
   try{
-    const logs=JSON.parse(localStorage.getItem(CHAT_LOGS_STORE)||'{}');
-    const msgs=(logs[normalizeRoomCode(code)]||{}).messages||[];
+    const msgs=(userChatLogsBlob(userKey)[normalizeRoomCode(code)]||{}).messages||[];
     const last=msgs[msgs.length-1];
     if(!last) return '';
     const t=(last.text||'').trim();
@@ -1796,30 +1868,27 @@ function lastPreviewForRoom(code){
   }catch(e){}
   return '';
 }
-let _setupSavedChatPick=null;
-function selectSavedChat(code,max,displayName){
-  _setupSavedChatPick=normalizeRoomCode(code);
-  document.getElementById('code-input').value=code;
-  document.getElementById('max-input').value=String(max||10);
-  const roomNameInput=document.getElementById('room-name-input');
-  if(roomNameInput) roomNameInput.value=displayName||'';
-  if(!displayName) fetchRoomMeta(code).then(n=>{if(n&&roomNameInput) roomNameInput.value=n;});
-  syncSetupRoomNameField();
-  renderSavedChatsSetup();
+function openSavedChatInRoom(code,max,displayName){
+  if(!myName) return;
+  closeSetup();
+  code=normalizeRoomCode(code);
+  if(rooms.has(code)) switchRoom(code);
+  else joinRoom(myName,code,max||10,displayName);
 }
-function renderSavedChatsSetup(){
-  const wrap=document.getElementById('saved-chats-wrap');
-  const listEl=document.getElementById('saved-chats-list');
+function renderInroomSavedChats(){
+  const wrap=document.getElementById('inroom-saved-wrap');
+  const listEl=document.getElementById('inroom-saved-list');
+  const userEl=document.getElementById('inroom-saved-user');
   if(!wrap||!listEl) return;
-  const name=(document.getElementById('name-input')?.value||'').trim();
-  const editing=document.getElementById('setup-title')?.textContent==='Room settings';
-  const saved=getSavedChatsForSetup();
-  if(editing||!saved.length||!name){
+  const inChat=document.getElementById('chat-panel')?.style.display!=='none';
+  const saved=getSavedChatsForUser(myName);
+  if(!myName||!inChat||!saved.length){
     wrap.classList.add('hidden');
     return;
   }
   wrap.classList.remove('hidden');
-  const activeCode=normalizeRoomCode(document.getElementById('code-input')?.value||'');
+  if(userEl) userEl.textContent='as '+myName;
+  const cur=normalizeRoomCode(activeCode||'');
   listEl.innerHTML='';
   saved.forEach(({code,max,displayName})=>{
     const row=document.createElement('div');
@@ -1827,18 +1896,14 @@ function renderSavedChatsSetup(){
     row.setAttribute('role','listitem');
     const btn=document.createElement('button');
     btn.type='button';
-    btn.className='saved-chat-item'+((activeCode===code||_setupSavedChatPick===code)?' selected':'');
+    btn.className='saved-chat-item'+(cur===code?' selected':'');
     const title=displayName||code;
-    const preview=lastPreviewForRoom(code);
+    const preview=lastPreviewForRoom(code,myName);
     btn.innerHTML=
       '<span class="saved-chat-title">'+escHtml(title)+'</span>'
       +'<span class="saved-chat-code">'+escHtml(code)+'</span>'
       +(preview?'<span class="saved-chat-preview">'+escHtml(preview)+'</span>':'');
-    btn.onclick=()=>{
-      selectSavedChat(code,max,displayName);
-      const n=(document.getElementById('name-input').value||'').trim();
-      if(n) handleStart();
-    };
+    btn.onclick=()=>openSavedChatInRoom(code,max,displayName);
     const del=document.createElement('button');
     del.type='button';
     del.className='saved-chat-delete';
@@ -2145,6 +2210,7 @@ function showHome(){
   setAiPanelOpen(false);
   updateHomePublicLink();
   renderSidebar();
+  renderInroomSavedChats();
   refreshChillPlayers();
   ensureChillMusic();
 }
@@ -2290,6 +2356,7 @@ function switchRoom(code){
   updateRoomState(code);
   renderMembersBar(code);
   renderSidebar();
+  renderInroomSavedChats();
   bootstrapRoomHistory(code);
   refreshChillPlayers();
   ensureChillMusic();
@@ -2335,6 +2402,7 @@ function joinRoom(name,code,max,displayName){
   if(friendly) saveRoomMeta(code,friendly,myName);
   else fetchRoomMeta(code).then(n=>{if(n) applyRoomMeta(code,n);});
   bootstrapRoomHistory(code);
+  renderInroomSavedChats();
 }
 
 // ── MESSAGES ──────────────────────────────────────────────────────────────
@@ -2495,8 +2563,6 @@ function openSetup(editCode){
   if(startBtn) startBtn.textContent=editing?'Save & return \u2192':'Enter Room \u2192';
   const err=document.getElementById('error-msg');
   if(err) err.textContent='';
-  if(!editing) _setupSavedChatPick=null;
-  renderSavedChatsSetup();
   const focusEl=roomNameInput&&editing?roomNameInput:(myName&&codeInput?codeInput:nameInput);
   if(focusEl) focusEl.focus();
   scrollSetupActionsIntoView();
@@ -2534,6 +2600,7 @@ async function signOut(){
   document.getElementById('members-bar').innerHTML='';
   setConn(false);
   renderSidebar();
+  renderInroomSavedChats();
   document.getElementById('name-input').value='';
   document.getElementById('code-input').value='';
   document.getElementById('error-msg').textContent='';
@@ -2550,10 +2617,16 @@ async function handleStart(){
   if(code.length<4){err.textContent='Room code must be at least 4 characters.';return;}
   if(max<2||max>100){err.textContent='Max must be between 2 and 100.';return;}
   err.textContent='';
+  const nameKey=normalizeUserKey(name);
+  const prevKey=normalizeUserKey(myName);
+  if(prevKey&&nameKey&&prevKey!==nameKey){
+    rooms.forEach((room,c)=>teardownRoomConnection(c));
+    activeCode=null;
+  }
   setMyAvatar(_avatarPickDraft);
   joinRoom(name,code,max,roomName);
   await saveRoomMeta(code,roomName||code,name);
-  loadRoomList().forEach(({code:c,max:m,displayName:d})=>{
+  loadRoomList(name).forEach(({code:c,max:m,displayName:d})=>{
     if(c!==code&&c.length>=4) joinRoom(name,c,m,d);
   });
   loadAiProfileFromServer().then(()=>{
@@ -2950,7 +3023,7 @@ function clearAiChat(){
   renderSidebar();
   initChillMusic();
   // restore rooms from localStorage (reconnect them)
-  const saved=loadRoomList();
+  const saved=loadRoomList(myName);
   if(saved.length>0&&myName){
     saved.forEach(({code,max,displayName})=>{
       code=normalizeRoomCode(code);
@@ -3011,28 +3084,16 @@ document.getElementById('home-app-ai').onclick=()=>setAiPanelOpen(true);
 document.getElementById('add-room-btn').onclick=openSetup;
 document.getElementById('empty-join-btn').onclick=openSetup;
 document.getElementById('gen-btn').onclick=()=>{document.getElementById('code-input').value=randomCode();syncSetupRoomNameField();};
-document.getElementById('code-input').addEventListener('input',()=>{syncSetupRoomNameField();renderSavedChatsSetup();});
+document.getElementById('code-input').addEventListener('input',syncSetupRoomNameField);
 document.getElementById('header-room').onclick=()=>{if(activeCode) openSetup(activeCode);};
 document.getElementById('start-btn').onclick=handleStart;
 document.getElementById('cancel-btn').onclick=closeSetup;
-document.getElementById('name-input').addEventListener('input',renderSavedChatsSetup);
-document.getElementById('name-input').addEventListener('focus',()=>{renderSavedChatsSetup();scrollSetupActionsIntoView();});
+document.getElementById('name-input').addEventListener('focus',scrollSetupActionsIntoView);
 ['code-input','room-name-input','max-input'].forEach(id=>{
   const el=document.getElementById(id);
   if(el) el.addEventListener('focus',scrollSetupActionsIntoView);
 });
-document.getElementById('name-input').onkeydown=e=>{
-  if(e.key==='Enter'){
-    const saved=getSavedChatsForSetup();
-    const name=document.getElementById('name-input').value.trim();
-    if(saved.length===1&&name){
-      selectSavedChat(saved[0].code,saved[0].max,saved[0].displayName);
-      handleStart();
-      return;
-    }
-    document.getElementById('code-input').focus();
-  }
-};
+document.getElementById('name-input').onkeydown=e=>{if(e.key==='Enter')document.getElementById('code-input').focus();};
 document.getElementById('code-input').onkeydown=e=>{if(e.key==='Enter')document.getElementById('max-input').focus();};
 document.getElementById('max-input').onkeydown=e=>{if(e.key==='Enter')handleStart();};
 document.getElementById('attach-btn').onclick=()=>document.getElementById('file-input').click();
