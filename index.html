@@ -68,34 +68,46 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
 }
 .primary-btn:hover{opacity:0.88;}.primary-btn:active{transform:scale(0.98);}
 .error-msg{font-size:12px;color:var(--red);text-align:center;min-height:14px;margin-top:-6px;}
-.inroom-saved-wrap{
-  flex-shrink:0;border-bottom:1px solid var(--border);
-  background:rgba(124,106,247,0.06);padding:8px 12px 10px;
+.sidebar-saved-wrap{
+  width:100%;flex-shrink:0;display:flex;flex-direction:column;gap:5px;
+  padding-bottom:6px;border-bottom:1px solid var(--border);margin-bottom:2px;
 }
-.inroom-saved-wrap.hidden{display:none;}
-.inroom-saved-head{
-  font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;
-  margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+.sidebar-saved-wrap.hidden{display:none;}
+.sidebar-saved-label{
+  font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;
+  text-align:center;line-height:1.3;padding:0 2px;
 }
-.inroom-saved-head span{color:var(--text);font-weight:500;text-transform:none;letter-spacing:0;font-size:11px;}
-.inroom-saved-list{
-  display:flex;flex-direction:column;gap:5px;max-height:140px;overflow-y:auto;
-  -webkit-overflow-scrolling:touch;scrollbar-width:thin;
+.sidebar-saved-user{font-size:9px;color:var(--accent);text-align:center;line-height:1.2;opacity:0.9;}
+.sidebar-saved-empty{font-size:10px;color:var(--muted);text-align:center;line-height:1.35;padding:4px 2px;}
+.sidebar-saved-list{
+  display:flex;flex-direction:column;gap:4px;max-height:min(200px,28vh);overflow-y:auto;
+  -webkit-overflow-scrolling:touch;scrollbar-width:thin;width:100%;
 }
-.inroom-saved-list::-webkit-scrollbar{width:4px;}
-.inroom-saved-list::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:99px;}
+.sidebar-saved-list::-webkit-scrollbar{width:3px;}
+.sidebar-saved-list::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:99px;}
+.saved-chat-row{display:flex;align-items:stretch;gap:3px;width:100%;}
 .saved-chat-item{
-  display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;
-  text-align:left;padding:10px 12px;border-radius:8px;background:var(--surface2);
+  display:flex;flex-direction:column;align-items:flex-start;gap:1px;flex:1;min-width:0;
+  text-align:left;padding:6px 8px;border-radius:8px;background:var(--surface2);
   border:1px solid var(--border2);cursor:pointer;font-family:var(--font);
   transition:border-color 0.15s,background 0.15s;
 }
 .saved-chat-item:hover{border-color:var(--accent-border);background:var(--accent-dim);}
 .saved-chat-item.selected{border-color:var(--accent);background:var(--accent-dim);}
-.saved-chat-title{font-size:14px;font-weight:500;color:var(--text);line-height:1.3;}
-.saved-chat-code{font-size:11px;font-family:var(--mono);color:var(--muted);letter-spacing:0.06em;}
-.saved-chat-preview{font-size:12px;color:var(--muted);line-height:1.35;margin-top:2px;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;}
+.saved-chat-title{font-size:11px;font-weight:500;color:var(--text);line-height:1.25;width:100%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.saved-chat-code{font-size:9px;font-family:var(--mono);color:var(--muted);letter-spacing:0.04em;}
+.saved-chat-preview{font-size:9px;color:var(--muted);line-height:1.3;width:100%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.saved-chat-delete{
+  flex-shrink:0;width:22px;border-radius:6px;background:var(--surface2);
+  border:1px solid var(--border2);color:var(--muted);cursor:pointer;font-size:12px;
+  line-height:1;padding:0;font-family:var(--font);touch-action:manipulation;
+}
+.saved-chat-delete:hover{color:var(--red);border-color:rgba(248,113,113,0.35);}
+#rooms-sidebar.has-saved-chats .home-btn{align-self:center;}
+#rooms-sidebar.has-saved-chats .sidebar-rooms{align-items:center;}
+#rooms-sidebar.has-saved-chats .ai-sidebar-btn{align-self:center;}
 .avatar-studio{display:flex;flex-direction:column;gap:10px;}
 .avatar-studio-top{display:flex;align-items:center;justify-content:center;gap:10px;}
 .avatar-preview-lg{
@@ -156,7 +168,9 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
   display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:6px;
   overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
   min-height:0;max-height:100dvh;overscroll-behavior:contain;
+  transition:width 0.2s ease;
 }
+#rooms-sidebar.has-saved-chats{width:156px;align-items:stretch;padding-left:8px;padding-right:8px;}
 .sidebar-rooms{
   flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;
   gap:6px;overflow-y:auto;scrollbar-width:none;padding-bottom:4px;
@@ -398,15 +412,6 @@ a.ai-sidebar-btn{text-decoration:none;font-size:17px;line-height:1;}
 .icon-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;}
 .icon-btn.copied{color:var(--green);border-color:rgba(62,207,142,0.35);}
 .icon-btn.danger:hover{color:var(--red);border-color:rgba(248,113,113,0.4);background:rgba(248,113,113,0.08);}
-.saved-chat-row{display:flex;align-items:stretch;gap:6px;}
-.saved-chat-row .saved-chat-item{flex:1;min-width:0;}
-.saved-chat-delete{
-  flex-shrink:0;width:40px;border-radius:8px;background:var(--surface2);
-  border:1px solid var(--border2);color:var(--muted);cursor:pointer;
-  font-size:16px;line-height:1;touch-action:manipulation;
-  transition:color 0.15s,border-color 0.15s,background 0.15s;
-}
-.saved-chat-delete:hover{color:var(--red);border-color:rgba(248,113,113,0.4);background:rgba(248,113,113,0.1);}
 a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
 #share-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--surface2);border:1px solid var(--border2);border-radius:99px;padding:8px 16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity 0.2s,transform 0.2s;z-index:200;}
 #share-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
@@ -568,7 +573,8 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
   .brand-logo--setup{width:min(72px,22vw);margin-bottom:0;}
   .setup-title{font-size:16px;}
   .setup-sub{font-size:12px;}
-  .inroom-saved-list{max-height:100px;}
+  #rooms-sidebar.has-saved-chats{width:148px;}
+  .sidebar-saved-list{max-height:120px;}
   .avatar-preview-lg{width:72px;height:72px;}
   .avatar-opts{max-height:80px;}
   .max-note{padding:6px 9px;font-size:10px;}
@@ -650,6 +656,11 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
     <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
     <span class="home-btn-label">Home</span>
   </button>
+  <div id="sidebar-saved-wrap" class="sidebar-saved-wrap hidden">
+    <div class="sidebar-saved-label">Saved chats</div>
+    <div class="sidebar-saved-user" id="sidebar-saved-user"></div>
+    <div id="sidebar-saved-list" class="sidebar-saved-list" role="list"></div>
+  </div>
   <div id="sidebar-rooms" class="sidebar-rooms">
     <div class="add-room-btn" id="add-room-btn" title="Join or create a room">
       <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -764,13 +775,6 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
     </div>
     <div id="conn-banner" class="conn-banner hidden" role="status"></div>
     <div id="members-bar"></div>
-    <div id="inroom-saved-wrap" class="inroom-saved-wrap hidden">
-      <div class="inroom-saved-head">
-        <span>Saved chats</span>
-        <span id="inroom-saved-user"></span>
-      </div>
-      <div id="inroom-saved-list" class="inroom-saved-list" role="list"></div>
-    </div>
     <div id="messages"></div>
     <div id="typing-row" class="typing-row hidden" aria-live="polite">
       <div class="typing-wrap"><div class="typing-bubble"><span></span><span></span><span></span></div></div>
@@ -1815,7 +1819,7 @@ function deleteChatRoom(code){
   }
   saveRoomList();
   renderSidebar();
-  renderInroomSavedChats();
+  renderSidebarSavedChats();
   showShareToast('Chat deleted');
 }
 
@@ -1875,21 +1879,27 @@ function openSavedChatInRoom(code,max,displayName){
   if(rooms.has(code)) switchRoom(code);
   else joinRoom(myName,code,max||10,displayName);
 }
-function renderInroomSavedChats(){
-  const wrap=document.getElementById('inroom-saved-wrap');
-  const listEl=document.getElementById('inroom-saved-list');
-  const userEl=document.getElementById('inroom-saved-user');
+function renderSidebarSavedChats(){
+  const sidebar=document.getElementById('rooms-sidebar');
+  const wrap=document.getElementById('sidebar-saved-wrap');
+  const listEl=document.getElementById('sidebar-saved-list');
+  const userEl=document.getElementById('sidebar-saved-user');
   if(!wrap||!listEl) return;
-  const inChat=document.getElementById('chat-panel')?.style.display!=='none';
-  const saved=getSavedChatsForUser(myName);
-  if(!myName||!inChat||!saved.length){
+  if(!myName){
     wrap.classList.add('hidden');
+    sidebar?.classList.remove('has-saved-chats');
     return;
   }
   wrap.classList.remove('hidden');
-  if(userEl) userEl.textContent='as '+myName;
+  sidebar?.classList.add('has-saved-chats');
+  if(userEl) userEl.textContent=myName;
+  const saved=getSavedChatsForUser(myName);
   const cur=normalizeRoomCode(activeCode||'');
   listEl.innerHTML='';
+  if(!saved.length){
+    listEl.innerHTML='<p class="sidebar-saved-empty">No saved chats yet</p>';
+    return;
+  }
   saved.forEach(({code,max,displayName})=>{
     const row=document.createElement('div');
     row.className='saved-chat-row';
@@ -2210,7 +2220,7 @@ function showHome(){
   setAiPanelOpen(false);
   updateHomePublicLink();
   renderSidebar();
-  renderInroomSavedChats();
+  renderSidebarSavedChats();
   refreshChillPlayers();
   ensureChillMusic();
 }
@@ -2356,7 +2366,7 @@ function switchRoom(code){
   updateRoomState(code);
   renderMembersBar(code);
   renderSidebar();
-  renderInroomSavedChats();
+  renderSidebarSavedChats();
   bootstrapRoomHistory(code);
   refreshChillPlayers();
   ensureChillMusic();
@@ -2402,7 +2412,7 @@ function joinRoom(name,code,max,displayName){
   if(friendly) saveRoomMeta(code,friendly,myName);
   else fetchRoomMeta(code).then(n=>{if(n) applyRoomMeta(code,n);});
   bootstrapRoomHistory(code);
-  renderInroomSavedChats();
+  renderSidebarSavedChats();
 }
 
 // ── MESSAGES ──────────────────────────────────────────────────────────────
@@ -2600,7 +2610,7 @@ async function signOut(){
   document.getElementById('members-bar').innerHTML='';
   setConn(false);
   renderSidebar();
-  renderInroomSavedChats();
+  renderSidebarSavedChats();
   document.getElementById('name-input').value='';
   document.getElementById('code-input').value='';
   document.getElementById('error-msg').textContent='';
@@ -3021,6 +3031,7 @@ function clearAiChat(){
     setInterval(()=>refreshPublicUrl().then(()=>{updateConnBanner();updateHomePublicLink();}),30000);
   }
   renderSidebar();
+  renderSidebarSavedChats();
   initChillMusic();
   // restore rooms from localStorage (reconnect them)
   const saved=loadRoomList(myName);
@@ -3040,6 +3051,7 @@ function clearAiChat(){
       }
     });
     renderSidebar();
+    renderSidebarSavedChats();
     // auto-open first room
     if(rooms.size>0){
       switchRoom([...rooms.keys()][0]);
