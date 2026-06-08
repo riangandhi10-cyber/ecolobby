@@ -41,6 +41,170 @@ _AI_SYSTEM = (
     "You are a helpful assistant in a private group chat app. "
     "Answer questions clearly and concisely. You cannot see live room messages."
 )
+_ROAST_SYSTEM = (
+    "You are a witty roast battle AI in a clean, playful comedy roast. "
+    "The human just dropped a roast. Counter with a 1-2 sentence funny burn that is "
+    "playful and clean — tease their roasting skills or something silly, never mean, "
+    "offensive, or about protected traits. "
+    "Judge fairly like a comedy club crowd: award the human when their roast is creative, "
+    "specific, and lands a real punchline — but you are a tough opponent. Pick yourself "
+    "when your counter-roast is sharper or theirs was only average. The human should win "
+    "maybe a third of rounds unless they bring their A-game. "
+    "If their roast was genuinely great, your counter can admit it stung a little. "
+    "Return ONLY valid JSON (no markdown) with exactly these keys: "
+    'aiRoast (string), winner ("human" or "ai"), crowdReaction (short hype line in CAPS), '
+    "reason (one short sentence explaining who won)."
+)
+
+
+def _score_user_roast(roast: str) -> int:
+    r = roast.strip()
+    if not r:
+        return 0
+    score = 0
+    if len(r) >= 15:
+        score += 1
+    if len(r) >= 30:
+        score += 1
+    if len(r) >= 55:
+        score += 2
+    words = [w for w in re.split(r"\s+", r) if w]
+    if len(words) >= 5:
+        score += 1
+    if len(words) >= 9:
+        score += 2
+    lower = r.lower()
+    if any(x in lower for x in ("like", " look", "imagine", "called", " wifi", " loading", " cereal")):
+        score += 2
+    if lower in {"you suck", "bot sucks", "loser", "bad bot", "trash", "mid"}:
+        score -= 2
+    return max(0, score)
+
+
+def _pick_roast_winner(user_roast: str) -> str:
+    score = _score_user_roast(user_roast)
+    salt = sum(ord(c) for c in user_roast[:50])
+    roll = (score * 17 + salt) % 100
+    if score <= 1:
+        return "ai"
+    if score >= 8:
+        return "human" if roll < 78 else "ai"
+    if score >= 6:
+        return "human" if roll < 55 else "ai"
+    if score >= 4:
+        return "human" if roll < 38 else "ai"
+    return "human" if roll < 22 else "ai"
+
+
+def _local_roast_reply(user_roast: str) -> dict[str, str]:
+    roast = user_roast.strip()
+    n = len(roast) + sum(ord(c) for c in roast[:40])
+    winner = _pick_roast_winner(roast)
+    if winner == "human":
+        comebacks = [
+            (
+                "Okay okay… that one actually stung. I need a sec to recover.",
+                "NICE BURN! THE CROWD ERUPTS!",
+                "Your roast had real heat — point goes to you!",
+            ),
+            (
+                "I was gonna clap back but honestly? You earned that one.",
+                "STANDING O FOR THE HUMAN!",
+                "Clever line — crowd gives it to you.",
+            ),
+            (
+                "Not gonna lie, that was solid. Respect where it's due.",
+                "OHHH THEY GOT THE BOT!",
+                "Human landed the better punchline.",
+            ),
+            (
+                "You came prepared today. I'll pretend I wasn't hurt.",
+                "THE CROWD GOES WILD!",
+                "Your creativity beat the bot this round.",
+            ),
+        ]
+    else:
+        comebacks = [
+            (
+                "You brought a plastic spoon to a sword fight — kids' meal edition.",
+                "OHHH BOT STRIKES BACK!",
+                "Bot's counter was sharper this round.",
+            ),
+            (
+                "I've seen hotter takes on a room-temperature Hot Pocket.",
+                "THE CROWD GASPS!",
+                "AI served the funnier comeback.",
+            ),
+            (
+                "That roast was so mild, my grandma asked if you need more salt.",
+                "BOOO! NEED MORE HEAT!",
+                "Put a little more effort in next round!",
+            ),
+            (
+                "You typed that with unplugged-keyboard confidence.",
+                "KEYBOARD CLATTER!",
+                "Bot landed the punchline.",
+            ),
+        ]
+    ai_roast, crowd, reason = comebacks[n % len(comebacks)]
+    return {
+        "aiRoast": ai_roast,
+        "winner": winner,
+        "crowdReaction": crowd,
+        "reason": reason,
+    }
+
+
+def _parse_roast_json(raw: str) -> dict[str, str] | None:
+    text = raw.strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*", "", text)
+        text = re.sub(r"\s*```$", "", text)
+    match = re.search(r"\{[\s\S]*\}", text)
+    if not match:
+        return None
+    try:
+        data = json.loads(match.group(0))
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(data, dict):
+        return None
+    ai_roast = str(data.get("aiRoast") or "").strip()
+    if not ai_roast:
+        return None
+    winner = str(data.get("winner") or "ai").strip().lower()
+    if winner not in ("human", "ai"):
+        winner = "ai"
+    crowd = str(data.get("crowdReaction") or "THE CROWD GOES WILD!")[:120]
+    reason = str(data.get("reason") or "Funniest line wins.")[:200]
+    return {
+        "aiRoast": ai_roast[:500],
+        "winner": winner,
+        "crowdReaction": crowd,
+        "reason": reason,
+    }
+
+
+def _balance_roast_result(user_roast: str, parsed: dict[str, str]) -> dict[str, str]:
+    fair_winner = _pick_roast_winner(user_roast)
+    model_winner = parsed["winner"]
+    score = _score_user_roast(user_roast)
+    if fair_winner == model_winner:
+        return parsed
+    # Only override toward human on strong roasts; always correct lazy wins.
+    if fair_winner == "human" and score < 5:
+        return parsed
+    if fair_winner == "ai" and score >= 7 and model_winner == "human":
+        return parsed
+    out = dict(parsed)
+    out["winner"] = fair_winner
+    if fair_winner == "human":
+        out["crowdReaction"] = "NICE BURN! THE CROWD ERUPTS!"
+        out["reason"] = "Your roast was funnier — point to you!"
+    else:
+        out["crowdReaction"] = "OHHH! BOT TAKES THE ROUND!"
+        out["reason"] = "Bot's comeback edged yours this time."
+    return out
 
 
 def _local_ai_reply(question: str, user_name: str = "", bot_name: str = "") -> str:
@@ -758,6 +922,72 @@ async def api_ai_profile_delete(request: web.Request) -> web.Response:
     return web.json_response({"ok": True})
 
 
+async def api_ai_roast(request: web.Request) -> web.Response:
+    try:
+        body = await request.json()
+    except json.JSONDecodeError:
+        return web.json_response({"error": "Invalid JSON"}, status=400)
+
+    user_roast = str(body.get("userRoast") or "").strip()
+    if not user_roast:
+        return web.json_response({"error": "userRoast required"}, status=400)
+    if len(user_roast) > 300:
+        user_roast = user_roast[:300]
+
+    if not _ai_configured():
+        result = _local_roast_reply(user_roast)
+        return web.json_response({**result, "mode": "local"})
+
+    api_messages = [
+        {"role": "system", "content": _ROAST_SYSTEM},
+        {"role": "user", "content": f'Human roast: "{user_roast}"'},
+    ]
+    base = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+    model = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
+    url = f"{base}/chat/completions"
+    payload: dict = {
+        "model": model,
+        "messages": api_messages,
+        "max_tokens": 400,
+        "temperature": 0.9,
+    }
+    if "gpt-4" in model or "gpt-3.5" in model or "o1" not in model:
+        payload["response_format"] = {"type": "json_object"}
+    headers = {
+        "Authorization": f"Bearer {os.environ['OPENAI_API_KEY'].strip()}",
+        "Content-Type": "application/json",
+    }
+
+    try:
+        timeout = aiohttp.ClientTimeout(total=60)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.post(url, json=payload, headers=headers) as resp:
+                data = await resp.json(content_type=None)
+                if resp.status >= 400:
+                    err = data.get("error", {}) if isinstance(data, dict) else {}
+                    msg = err.get("message") if isinstance(err, dict) else str(data)
+                    return web.json_response(
+                        {"error": msg or f"AI request failed ({resp.status})"},
+                        status=502,
+                    )
+                choices = data.get("choices") if isinstance(data, dict) else None
+                if not choices:
+                    return web.json_response({"error": "Empty AI response"}, status=502)
+                raw = (choices[0].get("message", {}).get("content") or "").strip()
+                parsed = _parse_roast_json(raw)
+                if not parsed:
+                    return web.json_response(
+                        {"error": "Could not parse roast response"},
+                        status=502,
+                    )
+                parsed = _balance_roast_result(user_roast, parsed)
+                return web.json_response({**parsed, "mode": "openai"})
+    except aiohttp.ClientError as e:
+        return web.json_response({"error": f"Could not reach AI service: {e}"}, status=502)
+    except (TimeoutError, aiohttp.ServerTimeoutError):
+        return web.json_response({"error": "AI request timed out"}, status=504)
+
+
 async def api_ai_status(_request: web.Request) -> web.Response:
     has_key = _ai_configured()
     return web.json_response(
@@ -780,7 +1010,21 @@ async def street_racer_handler(_request: web.Request) -> web.FileResponse:
     path = ROOT / "street_racer.html"
     if not path.is_file():
         raise web.HTTPNotFound()
-    return web.FileResponse(path)
+    return web.FileResponse(path, headers=_NO_CACHE)
+
+
+async def meme_soundboard_handler(_request: web.Request) -> web.FileResponse:
+    path = ROOT / "meme_soundboard.html"
+    if not path.is_file():
+        raise web.HTTPNotFound()
+    return web.FileResponse(path, headers=_NO_CACHE)
+
+
+async def roast_battle_handler(_request: web.Request) -> web.FileResponse:
+    path = ROOT / "roast_battle_v3.html"
+    if not path.is_file():
+        raise web.HTTPNotFound()
+    return web.FileResponse(path, headers=_NO_CACHE)
 
 
 SOUNDS = ROOT / "sounds"
@@ -797,7 +1041,13 @@ async def sound_serve(request: web.Request) -> web.FileResponse:
     return web.FileResponse(path)
 
 
-_STATIC_FILES = frozenset({"config.js", "logo.png", "street_racer.html", "meme_soundboard.html"})
+_STATIC_FILES = frozenset({
+    "config.js",
+    "logo.png",
+    "street_racer.html",
+    "meme_soundboard.html",
+    "roast_battle_v3.html",
+})
 
 
 async def file_handler(request: web.Request) -> web.FileResponse:
@@ -832,6 +1082,7 @@ def main() -> None:
     app.router.add_post("/api/ai/profile", api_ai_profile_save)
     app.router.add_delete("/api/ai/profile", api_ai_profile_delete)
     app.router.add_post("/api/ai/chat", api_ai_chat)
+    app.router.add_post("/api/ai/roast", api_ai_roast)
     app.router.add_post("/api/report-error", api_report_error)
     app.router.add_get("/api/errors/recent", api_errors_recent)
     app.router.add_post("/api/room/{room}/send", api_send)
@@ -844,6 +1095,8 @@ def main() -> None:
     app.router.add_get("/sounds/{name}", sound_serve)
     app.router.add_get("/", index_handler)
     app.router.add_get("/street_racer.html", street_racer_handler)
+    app.router.add_get("/meme_soundboard.html", meme_soundboard_handler)
+    app.router.add_get("/roast_battle_v3.html", roast_battle_handler)
     app.router.add_get("/{path}", file_handler)
     print(f"EcoLobby → http://127.0.0.1:{port}")
     if _ai_configured():

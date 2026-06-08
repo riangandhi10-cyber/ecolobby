@@ -68,46 +68,26 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
 }
 .primary-btn:hover{opacity:0.88;}.primary-btn:active{transform:scale(0.98);}
 .error-msg{font-size:12px;color:var(--red);text-align:center;min-height:14px;margin-top:-6px;}
-.sidebar-saved-wrap{
-  width:100%;flex-shrink:0;display:flex;flex-direction:column;gap:5px;
-  padding-bottom:6px;border-bottom:1px solid var(--border);margin-bottom:2px;
+.saved-chats-wrap{display:flex;flex-direction:column;gap:8px;margin-top:-6px;}
+.saved-chats-wrap.hidden{display:none;}
+.saved-chats-list{
+  display:flex;flex-direction:column;gap:6px;max-height:160px;overflow-y:auto;
+  padding:2px;border-radius:8px;scrollbar-width:thin;
 }
-.sidebar-saved-wrap.hidden{display:none;}
-.sidebar-saved-label{
-  font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;
-  text-align:center;line-height:1.3;padding:0 2px;
-}
-.sidebar-saved-user{font-size:9px;color:var(--accent);text-align:center;line-height:1.2;opacity:0.9;}
-.sidebar-saved-empty{font-size:10px;color:var(--muted);text-align:center;line-height:1.35;padding:4px 2px;}
-.sidebar-saved-list{
-  display:flex;flex-direction:column;gap:4px;max-height:min(200px,28vh);overflow-y:auto;
-  -webkit-overflow-scrolling:touch;scrollbar-width:thin;width:100%;
-}
-.sidebar-saved-list::-webkit-scrollbar{width:3px;}
-.sidebar-saved-list::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:99px;}
-.saved-chat-row{display:flex;align-items:stretch;gap:3px;width:100%;}
+.saved-chats-list::-webkit-scrollbar{width:4px;}
+.saved-chats-list::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:99px;}
 .saved-chat-item{
-  display:flex;flex-direction:column;align-items:flex-start;gap:1px;flex:1;min-width:0;
-  text-align:left;padding:6px 8px;border-radius:8px;background:var(--surface2);
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;
+  text-align:left;padding:10px 12px;border-radius:8px;background:var(--surface2);
   border:1px solid var(--border2);cursor:pointer;font-family:var(--font);
   transition:border-color 0.15s,background 0.15s;
 }
 .saved-chat-item:hover{border-color:var(--accent-border);background:var(--accent-dim);}
 .saved-chat-item.selected{border-color:var(--accent);background:var(--accent-dim);}
-.saved-chat-title{font-size:11px;font-weight:500;color:var(--text);line-height:1.25;width:100%;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.saved-chat-code{font-size:9px;font-family:var(--mono);color:var(--muted);letter-spacing:0.04em;}
-.saved-chat-preview{font-size:9px;color:var(--muted);line-height:1.3;width:100%;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.saved-chat-delete{
-  flex-shrink:0;width:22px;border-radius:6px;background:var(--surface2);
-  border:1px solid var(--border2);color:var(--muted);cursor:pointer;font-size:12px;
-  line-height:1;padding:0;font-family:var(--font);touch-action:manipulation;
-}
-.saved-chat-delete:hover{color:var(--red);border-color:rgba(248,113,113,0.35);}
-#rooms-sidebar.has-saved-chats .home-btn{align-self:center;}
-#rooms-sidebar.has-saved-chats .sidebar-rooms{align-items:center;}
-#rooms-sidebar.has-saved-chats .ai-sidebar-btn{align-self:center;}
+.saved-chat-title{font-size:14px;font-weight:500;color:var(--text);line-height:1.3;}
+.saved-chat-code{font-size:11px;font-family:var(--mono);color:var(--muted);letter-spacing:0.06em;}
+.saved-chat-preview{font-size:12px;color:var(--muted);line-height:1.35;margin-top:2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;}
 .avatar-studio{display:flex;flex-direction:column;gap:10px;}
 .avatar-studio-top{display:flex;align-items:center;justify-content:center;gap:10px;}
 .avatar-preview-lg{
@@ -168,9 +148,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
   display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:6px;
   overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
   min-height:0;max-height:100dvh;overscroll-behavior:contain;
-  transition:width 0.2s ease;
 }
-#rooms-sidebar.has-saved-chats{width:156px;align-items:stretch;padding-left:8px;padding-right:8px;}
 .sidebar-rooms{
   flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;
   gap:6px;overflow-y:auto;scrollbar-width:none;padding-bottom:4px;
@@ -412,6 +390,15 @@ a.ai-sidebar-btn{text-decoration:none;font-size:17px;line-height:1;}
 .icon-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;}
 .icon-btn.copied{color:var(--green);border-color:rgba(62,207,142,0.35);}
 .icon-btn.danger:hover{color:var(--red);border-color:rgba(248,113,113,0.4);background:rgba(248,113,113,0.08);}
+.saved-chat-row{display:flex;align-items:stretch;gap:6px;}
+.saved-chat-row .saved-chat-item{flex:1;min-width:0;}
+.saved-chat-delete{
+  flex-shrink:0;width:40px;border-radius:8px;background:var(--surface2);
+  border:1px solid var(--border2);color:var(--muted);cursor:pointer;
+  font-size:16px;line-height:1;touch-action:manipulation;
+  transition:color 0.15s,border-color 0.15s,background 0.15s;
+}
+.saved-chat-delete:hover{color:var(--red);border-color:rgba(248,113,113,0.4);background:rgba(248,113,113,0.1);}
 a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
 #share-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--surface2);border:1px solid var(--border2);border-radius:99px;padding:8px 16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity 0.2s,transform 0.2s;z-index:200;}
 #share-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
@@ -554,82 +541,9 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
 @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
 .msg-in{animation:fadeUp 0.15s ease both;}
 
-/* ── MOBILE SAVED SHEET (hidden on desktop) ── */
-.mobile-saved-sheet{
-  position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;
-  justify-content:center;pointer-events:none;
-}
-.mobile-saved-sheet.hidden{display:none;}
-.mobile-saved-sheet.open{pointer-events:auto;}
-.mobile-saved-scrim{
-  position:absolute;inset:0;background:rgba(0,0,0,0.55);border:none;cursor:pointer;
-  opacity:0;transition:opacity 0.2s;
-}
-.mobile-saved-sheet.open .mobile-saved-scrim{opacity:1;}
-.mobile-saved-panel{
-  position:relative;width:100%;max-height:min(72dvh,520px);
-  background:var(--surface);border:1px solid var(--border2);
-  border-radius:16px 16px 0 0;padding:14px 14px max(14px,env(safe-area-inset-bottom));
-  display:flex;flex-direction:column;gap:10px;
-  transform:translateY(100%);transition:transform 0.25s ease;
-  box-shadow:0 -8px 40px rgba(0,0,0,0.45);
-}
-.mobile-saved-sheet.open .mobile-saved-panel{transform:translateY(0);}
-.mobile-saved-head{
-  display:flex;align-items:center;gap:8px;flex-shrink:0;
-}
-.mobile-saved-head-title{font-size:15px;font-weight:500;flex:1;}
-.mobile-saved-head-user{font-size:12px;color:var(--accent);}
-.mobile-saved-panel .sidebar-saved-list{max-height:none;flex:1;min-height:0;}
-.mobile-saved-panel .saved-chat-title{font-size:14px;}
-.mobile-saved-panel .saved-chat-code{font-size:11px;}
-.mobile-saved-panel .saved-chat-preview{font-size:12px;}
-.mobile-saved-panel .saved-chat-item{padding:12px 14px;}
-.mobile-saved-panel .saved-chat-delete{width:40px;font-size:16px;}
-#mobile-saved-btn{display:none;}
-.header-more-btn{display:none;}
-
 /* ── MOBILE ── */
-@media (max-width:768px){
-  :root{--muted:#8a8a94;}
-  body{flex-direction:column;overflow:hidden;}
-  #main{
-    order:1;flex:1;min-height:0;width:100%;height:auto;
-    padding-bottom:0;
-  }
-  #rooms-sidebar{
-    order:2;width:100%!important;max-width:100%;height:auto;max-height:none;
-    flex-direction:row;align-items:center;justify-content:flex-start;
-    border-right:none;border-top:1px solid var(--border);
-    padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom));
-    gap:8px;overflow-x:auto;overflow-y:hidden;flex-shrink:0;
-    -webkit-overflow-scrolling:touch;scrollbar-width:none;
-    background:#0d0d0f;box-shadow:0 -4px 24px rgba(0,0,0,0.35);
-  }
-  #rooms-sidebar::-webkit-scrollbar{display:none;}
-  #rooms-sidebar.has-saved-chats{align-items:center;padding-left:10px;padding-right:10px;}
-  .sidebar-saved-wrap{display:none!important;}
-  .sidebar-rooms{
-    flex-direction:row;flex:1;min-width:0;align-items:center;
-    overflow-x:auto;overflow-y:hidden;gap:8px;padding-bottom:0;
-  }
-  .sidebar-spacer{display:none;}
-  .home-btn{margin-bottom:0;flex-shrink:0;}
-  .room-btn-wrap{flex-shrink:0;}
-  .room-tooltip{display:none;}
-  .add-room-btn{margin-top:0;flex-shrink:0;}
-  .ai-sidebar-btn{margin-bottom:0;flex-shrink:0;width:48px;height:48px;}
-  #mobile-saved-btn{display:flex;}
-  #mobile-saved-btn.hidden{display:none!important;}
-  #ai-panel{
-    position:fixed;top:0;left:0;right:0;bottom:0;z-index:95;
-    width:100%!important;max-width:100%;border-right:none;
-    padding-top:env(safe-area-inset-top);
-  }
-  #ai-panel:not(.open){display:none!important;}
-  #ai-panel.open{display:flex!important;pointer-events:auto;}
-  .room-btn,.add-room-btn{width:48px;height:48px;}
-  #setup-overlay{align-items:flex-start;z-index:110;}
+@media (max-width:640px){
+  #setup-overlay{align-items:flex-start;}
   #setup-box{
     padding:16px;gap:0;max-height:calc(100dvh - 32px);
     max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
@@ -644,70 +558,21 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
     position:sticky;bottom:0;background:var(--surface);z-index:2;
   }
   .brand-logo--setup{width:min(72px,22vw);margin-bottom:0;}
-  .setup-title{font-size:17px;}
-  .setup-sub{font-size:13px;}
+  .setup-title{font-size:16px;}
+  .setup-sub{font-size:12px;}
+  .saved-chats-list{max-height:120px;}
   .avatar-preview-lg{width:72px;height:72px;}
-  .avatar-opts{max-height:100px;}
-  .max-note{padding:8px 10px;font-size:11px;}
-  .primary-btn{min-height:48px;padding:14px 16px;font-size:16px;}
+  .avatar-opts{max-height:80px;}
+  .max-note{padding:6px 9px;font-size:10px;}
+  .primary-btn{min-height:48px;padding:14px 16px;font-size:15px;}
   .gen-btn,.setup-actions .gen-btn{min-height:44px;padding:10px 14px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
   .setup-box-input{font-size:16px;padding:12px 13px;}
-  #empty-state{
-    padding:20px 16px calc(88px + env(safe-area-inset-bottom));
-    justify-content:flex-start;gap:16px;
-  }
-  #empty-state h3{font-size:20px;}
-  #empty-state p{font-size:15px;max-width:100%;}
-  #empty-state .open-btn{min-height:48px;padding:12px 22px;font-size:16px;touch-action:manipulation;}
-  .home-apps{max-width:100%;}
-  .home-apps-grid{gap:12px;}
-  .home-app-card{padding:18px 14px;min-height:100px;}
-  .home-app-card .home-app-name{font-size:14px;}
-  .home-app-card .home-app-desc{font-size:12px;}
-  #chat-header{
-    padding:10px 12px;gap:8px;flex-wrap:wrap;align-items:center;
-    padding-top:max(10px,env(safe-area-inset-top));
-  }
-  .header-left{flex:1 1 100%;min-width:0;gap:10px;}
-  .header-home-btn{padding:8px 12px;font-size:13px;min-height:40px;}
-  .header-avatar{width:44px;height:44px;}
-  .header-room{font-size:15px;}
-  .header-meta{font-size:11px;}
-  .header-right{
-    flex:1 1 100%;flex-wrap:wrap;justify-content:flex-start;gap:8px;
-    max-width:100%;padding-top:2px;
-  }
-  .header-right .online-pill,.header-right .you-badge{display:none;}
-  .header-right .sign-out-btn{
-    min-height:40px;padding:8px 12px;font-size:13px;margin-left:auto;
-  }
-  .header-more-btn{display:flex!important;}
-  .header-right .header-action-btn{display:none;}
-  .header-right.header-more-open .header-action-btn{display:flex;}
-  .icon-btn{width:40px;height:40px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
-  #members-bar{padding:8px 12px;}
-  .member-chip{font-size:13px;padding:6px 12px 6px 6px;}
-  #messages{padding:12px 10px 16px;}
-  .bubble-wrap{max-width:min(88%,100%);}
-  .bubble{font-size:16px;padding:11px 14px;}
-  .msg-avatar{width:28px;height:28px;font-size:10px;}
-  .typing-wrap{padding-left:38px;}
-  #composer{
-    padding:8px 10px max(10px,env(safe-area-inset-bottom));
-  }
-  #msg-input{font-size:16px;min-height:40px;}
-  #send-btn,#composer .icon-btn{width:44px;height:44px;}
-  #chat-credit{padding:6px 10px 8px;font-size:11px;}
-  #chill-music-dock{
-    width:min(280px,calc(100vw - 16px));
-    bottom:calc(72px + env(safe-area-inset-bottom));
-    right:max(8px,env(safe-area-inset-right));
-  }
-  .chill-mini-btn{min-height:40px;padding:8px 12px;font-size:12px;}
-  .conn-banner{font-size:13px;padding:10px 14px;}
-  #share-toast{bottom:calc(80px + env(safe-area-inset-bottom));font-size:14px;}
-  .offline-box{padding:22px 18px;max-width:calc(100vw - 32px);}
-  .avatar-modal-box{width:calc(100vw - 24px);padding:18px;}
+  #empty-state{padding:16px 14px 110px;justify-content:flex-start;}
+  #empty-state .open-btn{min-height:48px;padding:12px 20px;font-size:15px;touch-action:manipulation;}
+  #main{height:100dvh;}
+  #rooms-sidebar{max-height:100dvh;padding-bottom:80px;}
+  #chill-music-dock{width:min(240px,calc(100vw - 20px));bottom:max(8px,env(safe-area-inset-bottom));right:max(8px,env(safe-area-inset-right));}
+  .chill-mini-btn{min-height:36px;padding:6px 10px;font-size:11px;}
 }
 </style>
 </head>
@@ -725,6 +590,11 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
 
       <div class="field-label">Your name</div>
       <input id="name-input" class="setup-box-input" type="text" placeholder="Display name…" maxlength="24" autocomplete="name" enterkeyhint="next"/>
+
+      <div id="saved-chats-wrap" class="saved-chats-wrap hidden">
+        <div class="field-label">Your chats</div>
+        <div id="saved-chats-list" class="saved-chats-list" role="list"></div>
+      </div>
 
       <div class="field-label">Your character</div>
       <div class="avatar-studio" id="setup-avatar-studio"></div>
@@ -771,37 +641,17 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
   </div>
 </div>
 
-<div id="mobile-saved-sheet" class="mobile-saved-sheet hidden" role="dialog" aria-label="Saved chats" aria-modal="true">
-  <button type="button" class="mobile-saved-scrim" id="mobile-saved-scrim" aria-label="Close saved chats"></button>
-  <div class="mobile-saved-panel">
-    <div class="mobile-saved-head">
-      <span class="mobile-saved-head-title">Saved chats</span>
-      <span class="mobile-saved-head-user" id="mobile-saved-user"></span>
-      <button type="button" id="mobile-saved-close" class="ai-mini-btn">Close</button>
-    </div>
-    <div id="mobile-saved-list" class="sidebar-saved-list" role="list"></div>
-  </div>
-</div>
-
 <!-- LAYOUT -->
 <div id="rooms-sidebar">
   <button type="button" class="room-btn home-btn" id="home-btn" title="Home — all apps">
     <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
     <span class="home-btn-label">Home</span>
   </button>
-  <div id="sidebar-saved-wrap" class="sidebar-saved-wrap hidden">
-    <div class="sidebar-saved-label">Saved chats</div>
-    <div class="sidebar-saved-user" id="sidebar-saved-user"></div>
-    <div id="sidebar-saved-list" class="sidebar-saved-list" role="list"></div>
-  </div>
   <div id="sidebar-rooms" class="sidebar-rooms">
     <div class="add-room-btn" id="add-room-btn" title="Join or create a room">
       <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
     </div>
   </div>
-  <button type="button" class="ai-sidebar-btn" id="mobile-saved-btn" title="Saved chats" aria-label="Saved chats">
-    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-  </button>
   <div class="sidebar-spacer"></div>
   <a href="meme_soundboard.html" id="soundboard-link" target="_blank" rel="noopener noreferrer" class="ai-sidebar-btn" title="Meme Soundboard">🔊</a>
   <a href="street_racer.html" id="game-link" target="_blank" rel="noopener noreferrer" class="ai-sidebar-btn" title="Turbo Pickle Pursuit">🥒</a>
@@ -871,6 +721,11 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
           <span class="home-app-name">Pickle Pursuit</span>
           <span class="home-app-desc">Racing game</span>
         </a>
+        <a href="roast_battle_v3.html" class="home-app-card" id="home-app-roast">
+          <span class="home-app-icon">🎤</span>
+          <span class="home-app-name">Roast Battle</span>
+          <span class="home-app-desc">5 rounds vs AI</span>
+        </a>
         <button type="button" class="home-app-card" id="home-app-ai">
           <span class="home-app-icon">✨</span>
           <span class="home-app-name">AI Assistant</span>
@@ -893,17 +748,14 @@ a.icon-btn{text-decoration:none;font-size:15px;line-height:1;}
           <div class="header-meta" id="header-meta"><span class="live-dot"></span><span id="header-meta-text"></span></div>
         </div>
       </div>
-      <div class="header-right" id="header-right">
-        <button type="button" id="header-more-btn" class="icon-btn header-more-btn" title="More actions" aria-label="More actions" aria-expanded="false">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.5" fill="currentColor" stroke="none"/></svg>
-        </button>
-        <button type="button" id="share-btn" class="icon-btn header-action-btn" title="Share room invite">
+      <div class="header-right">
+        <button type="button" id="share-btn" class="icon-btn" title="Share room invite">
           <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
         </button>
-        <button type="button" id="clear-chat-btn" class="icon-btn header-action-btn" title="Clear chat on your screen only">
+        <button type="button" id="clear-chat-btn" class="icon-btn" title="Clear chat on your screen only">
           <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
         </button>
-        <button type="button" id="delete-room-btn" class="icon-btn danger header-action-btn" title="Delete this chat from your list">
+        <button type="button" id="delete-room-btn" class="icon-btn danger" title="Delete this chat from your list">
           <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
         </button>
         <div class="online-pill"><div class="online-dot"></div><span id="online-count">1 online</span></div>
@@ -968,9 +820,7 @@ const CHAT_BRAND=window.CHAT_BRAND_NAME||'EcoLobby';
 const CHAT_BRAND_DOMAIN=window.CHAT_BRAND_DOMAIN||'ecolobby.onrender.com';
 const ECOLOBBY_URL=(window.CHAT_INVITE_BASE||window.CHAT_DEFAULT_URL||'https://ecolobby.onrender.com').replace(/\/$/,'');
 const ROOMS_STORE='chatrooms_list_v9';
-const ROOMS_BY_USER_STORE='chatrooms_by_user_v1';
-const CHAT_LOGS_STORE='chat_room_logs_v2';
-const CHAT_LOGS_LEGACY='chat_room_logs_v1';
+const CHAT_LOGS_STORE='chat_room_logs_v1';
 const MAX_LOCAL_LOG=300;
 const POLL_MS=1500;
 const TYPING_HIDE_MS=3200;
@@ -1453,47 +1303,18 @@ function applyRoomHideBefore(room,code){
   room._hideBefore=hide;
   if(hide>(room._since||0)) room._since=hide;
 }
-function normalizeUserKey(name){
-  return (name||'').trim().toLowerCase().replace(/\s+/g,' ');
-}
-function readChatLogsStore(){
-  try{
-    let all=JSON.parse(localStorage.getItem(CHAT_LOGS_STORE)||'{}');
-    if(!all||typeof all!=='object'||Array.isArray(all)){
-      const legacy=JSON.parse(localStorage.getItem(CHAT_LOGS_LEGACY)||'{}');
-      if(legacy&&typeof legacy==='object'&&!Array.isArray(legacy)&&Object.keys(legacy).length){
-        const u=normalizeUserKey(localStorage.getItem('chatroom_myname')||localStorage.getItem('chatroom_lastname')||'');
-        if(u) all={[u]:legacy};
-        else all={};
-        localStorage.setItem(CHAT_LOGS_STORE,JSON.stringify(all));
-      }else all={};
-    }
-    return all;
-  }catch{return {};}
-}
-function userChatLogsBlob(userKey){
-  if(!userKey) return {};
-  return readChatLogsStore()[userKey]||{};
-}
 function persistAllRoomLogs(){
-  const userKey=normalizeUserKey(myName);
-  if(!userKey) return;
   const out={};
   rooms.forEach((room,code)=>{
     const msgs=(room.log||[]).filter(isChatMsg).slice(-MAX_LOCAL_LOG);
     if(msgs.length) out[normalizeRoomCode(code)]={messages:msgs,updated:Date.now()};
   });
-  try{
-    const all=readChatLogsStore();
-    all[userKey]=out;
-    localStorage.setItem(CHAT_LOGS_STORE,JSON.stringify(all));
-  }catch(e){}
+  try{localStorage.setItem(CHAT_LOGS_STORE,JSON.stringify(out));}catch(e){}
 }
 function loadStoredRoomLog(code){
-  const userKey=normalizeUserKey(myName);
-  if(!userKey) return [];
   try{
-    const entry=userChatLogsBlob(userKey)[normalizeRoomCode(code)];
+    const all=JSON.parse(localStorage.getItem(CHAT_LOGS_STORE)||'{}');
+    const entry=all[normalizeRoomCode(code)];
     return entry&&Array.isArray(entry.messages)?entry.messages:[];
   }catch{return [];}
 }
@@ -1880,49 +1701,23 @@ function applyInviteFromUrl(){
   openSetup();
 }
 
-function readRoomsByUserStore(){
-  try{
-    let store=JSON.parse(localStorage.getItem(ROOMS_BY_USER_STORE)||'{}');
-    if(store&&typeof store==='object'&&!Array.isArray(store)&&Object.keys(store).length) return store;
-  }catch(e){}
-  try{
-    const legacy=JSON.parse(localStorage.getItem(ROOMS_STORE)||localStorage.getItem('chatrooms_list_v8')||'[]');
-    const list=Array.isArray(legacy)?legacy:[];
-    const u=normalizeUserKey(localStorage.getItem('chatroom_myname')||localStorage.getItem('chatroom_lastname')||'');
-    if(u&&list.length){
-      store={[u]:list};
-      localStorage.setItem(ROOMS_BY_USER_STORE,JSON.stringify(store));
-      return store;
-    }
-  }catch(e){}
-  return {};
-}
 function saveRoomList(){
-  const userKey=normalizeUserKey(myName);
-  if(!userKey) return;
   const list=[...rooms.keys()].map(code=>{
     const r=rooms.get(code);
     return {code,max:r.max,displayName:r.displayName||''};
   });
-  const store=readRoomsByUserStore();
-  store[userKey]=list;
-  localStorage.setItem(ROOMS_BY_USER_STORE,JSON.stringify(store));
+  localStorage.setItem(ROOMS_STORE,JSON.stringify(list));
 }
 function removeRoomFromSavedList(code){
-  const userKey=normalizeUserKey(myName);
-  if(!userKey) return;
   const c=normalizeRoomCode(code);
-  const store=readRoomsByUserStore();
-  store[userKey]=(store[userKey]||[]).filter(r=>normalizeRoomCode(r.code)!==c);
-  localStorage.setItem(ROOMS_BY_USER_STORE,JSON.stringify(store));
+  const list=loadRoomList().filter(r=>normalizeRoomCode(r.code)!==c);
+  localStorage.setItem(ROOMS_STORE,JSON.stringify(list));
 }
 function removeRoomChatLog(code){
-  const userKey=normalizeUserKey(myName);
-  if(!userKey) return;
   const c=normalizeRoomCode(code);
   try{
-    const all=readChatLogsStore();
-    if(all[userKey]){delete all[userKey][c];}
+    const all=JSON.parse(localStorage.getItem(CHAT_LOGS_STORE)||'{}');
+    delete all[c];
     localStorage.setItem(CHAT_LOGS_STORE,JSON.stringify(all));
   }catch(e){}
 }
@@ -1958,16 +1753,14 @@ function deleteChatRoom(code){
   }
   saveRoomList();
   renderSidebar();
-  renderSidebarSavedChats();
+  renderSavedChatsSetup();
   showShareToast('Chat deleted');
 }
 
-function loadRoomList(forName){
-  const userKey=normalizeUserKey(forName!=null?forName:myName);
-  if(!userKey) return [];
+function loadRoomList(){
   try{
-    const store=readRoomsByUserStore();
-    const list=store[userKey]||[];
+    const raw=localStorage.getItem(ROOMS_STORE)||localStorage.getItem('chatrooms_list_v8')||'[]';
+    const list=JSON.parse(raw);
     return list.map(r=>({
       ...r,
       code:normalizeRoomCode(r.code),
@@ -1975,19 +1768,17 @@ function loadRoomList(forName){
     }));
   }catch{return [];}
 }
-function getSavedChatsForUser(forName){
-  const userKey=normalizeUserKey(forName);
-  if(!userKey) return [];
+function getSavedChatsForSetup(){
   const seen=new Set();
   const out=[];
-  loadRoomList(forName).forEach(r=>{
+  loadRoomList().forEach(r=>{
     const code=normalizeRoomCode(r.code);
     if(!code||code.length<4||seen.has(code)) return;
     seen.add(code);
     out.push({code,max:r.max||10,displayName:(r.displayName||'').trim()});
   });
   try{
-    const logs=userChatLogsBlob(userKey);
+    const logs=JSON.parse(localStorage.getItem(CHAT_LOGS_STORE)||'{}');
     Object.keys(logs).forEach(raw=>{
       const code=normalizeRoomCode(raw);
       if(code.length>=4&&!seen.has(code)){
@@ -1998,11 +1789,10 @@ function getSavedChatsForUser(forName){
   }catch(e){}
   return out;
 }
-function lastPreviewForRoom(code,forName){
-  const userKey=normalizeUserKey(forName!=null?forName:myName);
-  if(!userKey) return '';
+function lastPreviewForRoom(code){
   try{
-    const msgs=(userChatLogsBlob(userKey)[normalizeRoomCode(code)]||{}).messages||[];
+    const logs=JSON.parse(localStorage.getItem(CHAT_LOGS_STORE)||'{}');
+    const msgs=(logs[normalizeRoomCode(code)]||{}).messages||[];
     const last=msgs[msgs.length-1];
     if(!last) return '';
     const t=(last.text||'').trim();
@@ -2011,34 +1801,49 @@ function lastPreviewForRoom(code,forName){
   }catch(e){}
   return '';
 }
-function setMobileSavedOpen(on){
-  const sheet=document.getElementById('mobile-saved-sheet');
-  if(!sheet) return;
-  sheet.classList.toggle('hidden',!on);
-  sheet.classList.toggle('open',on);
-  document.body.classList.toggle('mobile-saved-open',on);
+let _setupSavedChatPick=null;
+function selectSavedChat(code,max,displayName){
+  _setupSavedChatPick=normalizeRoomCode(code);
+  document.getElementById('code-input').value=code;
+  document.getElementById('max-input').value=String(max||10);
+  const roomNameInput=document.getElementById('room-name-input');
+  if(roomNameInput) roomNameInput.value=displayName||'';
+  if(!displayName) fetchRoomMeta(code).then(n=>{if(n&&roomNameInput) roomNameInput.value=n;});
+  syncSetupRoomNameField();
+  renderSavedChatsSetup();
 }
-function populateSavedChatList(listEl,saved,cur){
-  if(!listEl) return;
-  listEl.innerHTML='';
-  if(!saved.length){
-    listEl.innerHTML='<p class="sidebar-saved-empty">No saved chats yet</p>';
+function renderSavedChatsSetup(){
+  const wrap=document.getElementById('saved-chats-wrap');
+  const listEl=document.getElementById('saved-chats-list');
+  if(!wrap||!listEl) return;
+  const name=(document.getElementById('name-input')?.value||'').trim();
+  const editing=document.getElementById('setup-title')?.textContent==='Room settings';
+  const saved=getSavedChatsForSetup();
+  if(editing||!saved.length||!name){
+    wrap.classList.add('hidden');
     return;
   }
+  wrap.classList.remove('hidden');
+  const activeCode=normalizeRoomCode(document.getElementById('code-input')?.value||'');
+  listEl.innerHTML='';
   saved.forEach(({code,max,displayName})=>{
     const row=document.createElement('div');
     row.className='saved-chat-row';
     row.setAttribute('role','listitem');
     const btn=document.createElement('button');
     btn.type='button';
-    btn.className='saved-chat-item'+(cur===code?' selected':'');
+    btn.className='saved-chat-item'+((activeCode===code||_setupSavedChatPick===code)?' selected':'');
     const title=displayName||code;
-    const preview=lastPreviewForRoom(code,myName);
+    const preview=lastPreviewForRoom(code);
     btn.innerHTML=
       '<span class="saved-chat-title">'+escHtml(title)+'</span>'
       +'<span class="saved-chat-code">'+escHtml(code)+'</span>'
       +(preview?'<span class="saved-chat-preview">'+escHtml(preview)+'</span>':'');
-    btn.onclick=()=>openSavedChatInRoom(code,max,displayName);
+    btn.onclick=()=>{
+      selectSavedChat(code,max,displayName);
+      const n=(document.getElementById('name-input').value||'').trim();
+      if(n) handleStart();
+    };
     const del=document.createElement('button');
     del.type='button';
     del.className='saved-chat-delete';
@@ -2053,55 +1858,6 @@ function populateSavedChatList(listEl,saved,cur){
     row.appendChild(del);
     listEl.appendChild(row);
   });
-}
-function openSavedChatInRoom(code,max,displayName){
-  if(!myName) return;
-  setMobileSavedOpen(false);
-  closeSetup();
-  code=normalizeRoomCode(code);
-  if(rooms.has(code)) switchRoom(code);
-  else joinRoom(myName,code,max||10,displayName);
-}
-function renderSidebarSavedChats(){
-  const sidebar=document.getElementById('rooms-sidebar');
-  const wrap=document.getElementById('sidebar-saved-wrap');
-  const listEl=document.getElementById('sidebar-saved-list');
-  const userEl=document.getElementById('sidebar-saved-user');
-  const mobileList=document.getElementById('mobile-saved-list');
-  const mobileUser=document.getElementById('mobile-saved-user');
-  const mobileBtn=document.getElementById('mobile-saved-btn');
-  if(!wrap||!listEl) return;
-  if(!myName){
-    wrap.classList.add('hidden');
-    sidebar?.classList.remove('has-saved-chats');
-    mobileBtn?.classList.add('hidden');
-    if(mobileUser) mobileUser.textContent='';
-    populateSavedChatList(mobileList,[],'');
-    setMobileSavedOpen(false);
-    return;
-  }
-  wrap.classList.remove('hidden');
-  sidebar?.classList.add('has-saved-chats');
-  mobileBtn?.classList.remove('hidden');
-  if(userEl) userEl.textContent=myName;
-  if(mobileUser) mobileUser.textContent=myName;
-  const saved=getSavedChatsForUser(myName);
-  const cur=normalizeRoomCode(activeCode||'');
-  if(!saved.length){
-    listEl.innerHTML='<p class="sidebar-saved-empty">No saved chats yet</p>';
-    populateSavedChatList(mobileList,[],cur);
-    return;
-  }
-  populateSavedChatList(listEl,saved,cur);
-  populateSavedChatList(mobileList,saved,cur);
-}
-function toggleHeaderMore(){
-  const bar=document.getElementById('header-right');
-  const btn=document.getElementById('header-more-btn');
-  if(!bar||!btn) return;
-  const open=!bar.classList.contains('header-more-open');
-  bar.classList.toggle('header-more-open',open);
-  btn.setAttribute('aria-expanded',open?'true':'false');
 }
 
 // ── WS PER ROOM (relay on this server — /ws?room=CODE) ─────────────────────
@@ -2394,7 +2150,6 @@ function showHome(){
   setAiPanelOpen(false);
   updateHomePublicLink();
   renderSidebar();
-  renderSidebarSavedChats();
   refreshChillPlayers();
   ensureChillMusic();
 }
@@ -2517,8 +2272,6 @@ function initChillMusic(){
 
 // ── ROOM SWITCHING ─────────────────────────────────────────────────────────
 function switchRoom(code){
-  document.getElementById('header-right')?.classList.remove('header-more-open');
-  document.getElementById('header-more-btn')?.setAttribute('aria-expanded','false');
   activeCode=code;
   updateGameLink();
   const room=rooms.get(code);
@@ -2542,7 +2295,6 @@ function switchRoom(code){
   updateRoomState(code);
   renderMembersBar(code);
   renderSidebar();
-  renderSidebarSavedChats();
   bootstrapRoomHistory(code);
   refreshChillPlayers();
   ensureChillMusic();
@@ -2588,7 +2340,6 @@ function joinRoom(name,code,max,displayName){
   if(friendly) saveRoomMeta(code,friendly,myName);
   else fetchRoomMeta(code).then(n=>{if(n) applyRoomMeta(code,n);});
   bootstrapRoomHistory(code);
-  renderSidebarSavedChats();
 }
 
 // ── MESSAGES ──────────────────────────────────────────────────────────────
@@ -2749,6 +2500,8 @@ function openSetup(editCode){
   if(startBtn) startBtn.textContent=editing?'Save & return \u2192':'Enter Room \u2192';
   const err=document.getElementById('error-msg');
   if(err) err.textContent='';
+  if(!editing) _setupSavedChatPick=null;
+  renderSavedChatsSetup();
   const focusEl=roomNameInput&&editing?roomNameInput:(myName&&codeInput?codeInput:nameInput);
   if(focusEl) focusEl.focus();
   scrollSetupActionsIntoView();
@@ -2786,7 +2539,6 @@ async function signOut(){
   document.getElementById('members-bar').innerHTML='';
   setConn(false);
   renderSidebar();
-  renderSidebarSavedChats();
   document.getElementById('name-input').value='';
   document.getElementById('code-input').value='';
   document.getElementById('error-msg').textContent='';
@@ -2803,16 +2555,10 @@ async function handleStart(){
   if(code.length<4){err.textContent='Room code must be at least 4 characters.';return;}
   if(max<2||max>100){err.textContent='Max must be between 2 and 100.';return;}
   err.textContent='';
-  const nameKey=normalizeUserKey(name);
-  const prevKey=normalizeUserKey(myName);
-  if(prevKey&&nameKey&&prevKey!==nameKey){
-    rooms.forEach((room,c)=>teardownRoomConnection(c));
-    activeCode=null;
-  }
   setMyAvatar(_avatarPickDraft);
   joinRoom(name,code,max,roomName);
   await saveRoomMeta(code,roomName||code,name);
-  loadRoomList(name).forEach(({code:c,max:m,displayName:d})=>{
+  loadRoomList().forEach(({code:c,max:m,displayName:d})=>{
     if(c!==code&&c.length>=4) joinRoom(name,c,m,d);
   });
   loadAiProfileFromServer().then(()=>{
@@ -3207,10 +2953,9 @@ function clearAiChat(){
     setInterval(()=>refreshPublicUrl().then(()=>{updateConnBanner();updateHomePublicLink();}),30000);
   }
   renderSidebar();
-  renderSidebarSavedChats();
   initChillMusic();
   // restore rooms from localStorage (reconnect them)
-  const saved=loadRoomList(myName);
+  const saved=loadRoomList();
   if(saved.length>0&&myName){
     saved.forEach(({code,max,displayName})=>{
       code=normalizeRoomCode(code);
@@ -3227,7 +2972,6 @@ function clearAiChat(){
       }
     });
     renderSidebar();
-    renderSidebarSavedChats();
     // auto-open first room
     if(rooms.size>0){
       switchRoom([...rooms.keys()][0]);
@@ -3256,10 +3000,6 @@ document.getElementById('ai-input').addEventListener('input',function(){
   this.style.height='auto';
   this.style.height=Math.min(this.scrollHeight,120)+'px';
 });
-document.getElementById('header-more-btn')?.addEventListener('click',toggleHeaderMore);
-document.getElementById('mobile-saved-btn')?.addEventListener('click',()=>setMobileSavedOpen(true));
-document.getElementById('mobile-saved-close')?.addEventListener('click',()=>setMobileSavedOpen(false));
-document.getElementById('mobile-saved-scrim')?.addEventListener('click',()=>setMobileSavedOpen(false));
 document.getElementById('share-btn').onclick=shareRoom;
 document.getElementById('clear-chat-btn').onclick=clearRoomChat;
 document.getElementById('delete-room-btn').onclick=()=>{if(activeCode) deleteChatRoom(activeCode);};
@@ -3276,16 +3016,28 @@ document.getElementById('home-app-ai').onclick=()=>setAiPanelOpen(true);
 document.getElementById('add-room-btn').onclick=openSetup;
 document.getElementById('empty-join-btn').onclick=openSetup;
 document.getElementById('gen-btn').onclick=()=>{document.getElementById('code-input').value=randomCode();syncSetupRoomNameField();};
-document.getElementById('code-input').addEventListener('input',syncSetupRoomNameField);
+document.getElementById('code-input').addEventListener('input',()=>{syncSetupRoomNameField();renderSavedChatsSetup();});
 document.getElementById('header-room').onclick=()=>{if(activeCode) openSetup(activeCode);};
 document.getElementById('start-btn').onclick=handleStart;
 document.getElementById('cancel-btn').onclick=closeSetup;
-document.getElementById('name-input').addEventListener('focus',scrollSetupActionsIntoView);
+document.getElementById('name-input').addEventListener('input',renderSavedChatsSetup);
+document.getElementById('name-input').addEventListener('focus',()=>{renderSavedChatsSetup();scrollSetupActionsIntoView();});
 ['code-input','room-name-input','max-input'].forEach(id=>{
   const el=document.getElementById(id);
   if(el) el.addEventListener('focus',scrollSetupActionsIntoView);
 });
-document.getElementById('name-input').onkeydown=e=>{if(e.key==='Enter')document.getElementById('code-input').focus();};
+document.getElementById('name-input').onkeydown=e=>{
+  if(e.key==='Enter'){
+    const saved=getSavedChatsForSetup();
+    const name=document.getElementById('name-input').value.trim();
+    if(saved.length===1&&name){
+      selectSavedChat(saved[0].code,saved[0].max,saved[0].displayName);
+      handleStart();
+      return;
+    }
+    document.getElementById('code-input').focus();
+  }
+};
 document.getElementById('code-input').onkeydown=e=>{if(e.key==='Enter')document.getElementById('max-input').focus();};
 document.getElementById('max-input').onkeydown=e=>{if(e.key==='Enter')handleStart();};
 document.getElementById('attach-btn').onclick=()=>document.getElementById('file-input').click();
@@ -3308,20 +3060,8 @@ if(window.visualViewport){
     const kb=Math.max(0,window.innerHeight-window.visualViewport.height-window.visualViewport.offsetTop);
     actions.style.paddingBottom=kb>60?(kb+12)+'px':'';
   };
-  const syncComposerKeyboardInset=()=>{
-    if(window.innerWidth>768) return;
-    const composer=document.getElementById('composer');
-    const panel=document.getElementById('chat-panel');
-    if(!composer||!panel||panel.style.display==='none') return;
-    const kb=Math.max(0,window.innerHeight-window.visualViewport.height-window.visualViewport.offsetTop);
-    composer.style.paddingBottom=kb>60?(kb+8)+'px':'';
-  };
-  const syncMobileKeyboardInsets=()=>{
-    syncSetupKeyboardInset();
-    syncComposerKeyboardInset();
-  };
-  window.visualViewport.addEventListener('resize',syncMobileKeyboardInsets);
-  window.visualViewport.addEventListener('scroll',syncMobileKeyboardInsets);
+  window.visualViewport.addEventListener('resize',syncSetupKeyboardInset);
+  window.visualViewport.addEventListener('scroll',syncSetupKeyboardInset);
 }
 </script>
 </body>
