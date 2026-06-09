@@ -279,6 +279,8 @@ const totalRounds = 5;
 let scoreYou = 0;
 let scoreAi = 0;
 let waiting = false;
+const roastHistory = [];
+const replyHistory = [];
 
 function escHtml(s) {
   return String(s)
@@ -322,7 +324,12 @@ async function callRoastApi(userRoast) {
   const res = await fetch('/api/ai/roast', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ userRoast }),
+    body: JSON.stringify({
+      userRoast,
+      roundNum,
+      previousRoasts: roastHistory.slice(),
+      previousReplies: replyHistory.slice(),
+    }),
   });
   const text = await res.text();
   let data;
@@ -351,8 +358,10 @@ async function handleSend() {
   crowdBar.textContent = '🎤 AI BOT IS COOKING UP A RESPONSE...';
 
   try {
+    roastHistory.push(userRoast);
     const result = await callRoastApi(userRoast);
     removeTyping();
+    replyHistory.push(result.aiRoast || '');
     addBubble('ai', result.aiRoast, result.reason ? '💬 ' + result.reason : null);
 
     if (result.winner === 'human') {
@@ -378,6 +387,7 @@ async function handleSend() {
       rbInput.focus();
     }
   } catch (err) {
+    roastHistory.pop();
     removeTyping();
     addBubble('ai', "Mic glitch — but I'm still here. Hit send again!", null);
     crowdBar.textContent = '⚠️ ' + String(err.message || 'Something went wrong').slice(0, 80);
@@ -414,7 +424,12 @@ rbInput.addEventListener('input', () => {
   rbInput.style.height = Math.min(rbInput.scrollHeight, 80) + 'px';
 });
 
-addBubble('ai', "Oh you wanna battle ME? I've seen sharper roasts on a butter knife. Come on, hit me with your best — and yes, that means better than what you're thinking right now! 🎤", null);
+const openers = [
+  "Oh you wanna battle ME? I've seen sharper roasts on a butter knife. Hit me with your best — not your reheated leftovers. 🎤",
+  "A roast battle? Finally, someone brave enough to lose on purpose. Let's see what you got. 🔥",
+  "Step into the arena! I'll be witty, you'll be… creative, hopefully. Surprise me. 🎤",
+];
+addBubble('ai', openers[Math.floor(Math.random() * openers.length)], null);
 
 (function () {
   const params = new URLSearchParams(location.search);

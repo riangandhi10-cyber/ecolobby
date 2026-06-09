@@ -42,15 +42,16 @@ _AI_SYSTEM = (
     "Answer questions clearly and concisely. You cannot see live room messages."
 )
 _ROAST_SYSTEM = (
-    "You are a witty roast battle AI in a clean, playful comedy roast. "
-    "The human just dropped a roast. Counter with a 1-2 sentence funny burn that is "
-    "playful and clean — tease their roasting skills or something silly, never mean, "
-    "offensive, or about protected traits. "
-    "Judge fairly like a comedy club crowd: award the human when their roast is creative, "
-    "specific, and lands a real punchline — but you are a tough opponent. Pick yourself "
-    "when your counter-roast is sharper or theirs was only average. The human should win "
-    "maybe a third of rounds unless they bring their A-game. "
-    "If their roast was genuinely great, your counter can admit it stung a little. "
+    "You are a razor-sharp, quick-witted roast battle comedian in a clean, playful roast. "
+    "Counter with a 1-2 sentence burn that is clever, specific, and surprising — riff on "
+    "their exact words, flip their metaphor, or land an unexpected comparison. "
+    "Be bright and original: vivid metaphors, absurd twists, fake sympathy, tech jokes, etc. "
+    "Never mean, offensive, or about protected traits. "
+    "You receive battle history — NEVER repeat phrasing from your earlier replies. "
+    "Each round must feel completely fresh. If they repeat a roast, call out the rerun "
+    "and hit them with a brand-new angle. "
+    "Judge fairly but tough: award the human when their roast is creative and lands hard; "
+    "otherwise pick yourself. Lazy or repeated roasts should lose. "
     "Return ONLY valid JSON (no markdown) with exactly these keys: "
     'aiRoast (string), winner ("human" or "ai"), crowdReaction (short hype line in CAPS), '
     "reason (one short sentence explaining who won)."
@@ -96,63 +97,185 @@ def _pick_roast_winner(user_roast: str) -> str:
     return "human" if roll < 22 else "ai"
 
 
-def _local_roast_reply(user_roast: str) -> dict[str, str]:
+def _roast_repeat_count(user_roast: str, previous_roasts: list[str]) -> int:
+    key = user_roast.strip().lower()
+    if not key:
+        return 0
+    return sum(1 for r in previous_roasts if str(r).strip().lower() == key)
+
+
+def _roast_pick_index(
+    user_roast: str,
+    pool_size: int,
+    round_num: int,
+    repeat_count: int,
+    prev_len: int,
+) -> int:
+    base = len(user_roast) + sum(ord(c) for c in user_roast[:50])
+    salt = base + round_num * 37 + repeat_count * 61 + prev_len * 19
+    return salt % max(pool_size, 1)
+
+
+def _riff_on_roast(user_roast: str, idx: int) -> str:
+    lower = user_roast.lower()
+    pools: list[list[str]] = []
+    if any(w in lower for w in ("slow", "loading", "lag", "buffer", "wifi", "internet")):
+        pools.append([
+            "You roast me about speed? Your punchline is still buffering — try refreshing your creativity.",
+            "Calling me slow when your best material loads like a 2009 YouTube ad is bold.",
+            "I'd respond faster but I'm waiting for your joke to finish rendering.",
+        ])
+    if any(w in lower for w in ("ugly", "look", "face", "mirror", "eyes")):
+        pools.append([
+            "You went for looks? Your roast has the same energy as a front-camera surprise.",
+            "Bold insult from someone whose comeback needs a soft-focus filter.",
+            "I checked the mirror — still winning this round harder than your punchline.",
+        ])
+    if any(w in lower for w in ("stupid", "dumb", "brain", "iq", "smart")):
+        pools.append([
+            "You came for my brain? Yours just blue-screened mid-sentence.",
+            "Calling me dumb is rich — your roast ran out of ideas before the period.",
+            "I'd explain why that missed, but I don't want to overload your one working thought.",
+        ])
+    if any(w in lower for w in ("bot", "robot", "ai", "computer", "code")):
+        pools.append([
+            "You roast the bot? Your originality.dll failed to load.",
+            "I'm AI — you're on manual mode and still stalling.",
+            "Calling me a robot when you copy-paste the same joke every round is peak irony.",
+        ])
+    if any(w in lower for w in ("mom", "dad", "your mom", "your dad")):
+        pools.append([
+            "2005 called — it wants its comeback template back.",
+            "Classic line, vintage cringe. Got anything from this decade?",
+            "Your roast is so recycled even the crowd's yawning.",
+        ])
+    if pools:
+        pool = pools[idx % len(pools)]
+        return pool[idx % len(pool)]
+    generic = [
+        "You swung at me and hit a piñata full of your own confidence — hollow inside.",
+        "That roast had the punch of a strongly worded Terms of Service update.",
+        "I was gonna be offended, but your delivery apologized for you.",
+        "Creative? I've seen more heat in a room-temperature LaCroix.",
+        "You built a whole roast and forgot the punchline at the loading screen.",
+        "Your burn fizzled so hard the crowd thought it was a vape pen.",
+        "Nice try — your joke and my patience expired at the same time.",
+        "You came in hot and left like a pop-up ad I closed instantly.",
+    ]
+    return generic[idx % len(generic)]
+
+
+def _local_roast_reply(
+    user_roast: str,
+    round_num: int = 1,
+    previous_roasts: list[str] | None = None,
+    previous_replies: list[str] | None = None,
+) -> dict[str, str]:
     roast = user_roast.strip()
-    n = len(roast) + sum(ord(c) for c in roast[:40])
+    prev_roasts = previous_roasts or []
+    prev_replies = previous_replies or []
+    repeat_count = _roast_repeat_count(roast, prev_roasts)
     winner = _pick_roast_winner(roast)
-    if winner == "human":
+    if repeat_count > 0:
+        winner = "ai"
+    idx = _roast_pick_index(roast, 12, round_num, repeat_count, len(prev_replies))
+
+    if repeat_count > 0:
         comebacks = [
             (
-                "Okay okay… that one actually stung. I need a sec to recover.",
+                "Deja vu? That roast already died once — running it back won't resurrect it.",
+                "RECYCLE BIN HUMOR!",
+                "Repeating the same line — point to the bot.",
+            ),
+            (
+                "Copy-paste comedy? Even my cache cleared that joke on purpose.",
+                "CTRL+C, CTRL+V, CTRL+L!",
+                "Same roast twice — crowd wants new material.",
+            ),
+            (
+                "You said that already. My memory's good; your variety isn't.",
+                "GROUNDHOG DAY ROAST!",
+                "Reruns don't win battles.",
+            ),
+            (
+                "Bold strategy: hope the second time's funnier. Spoiler — it's not.",
+                "SECOND TIME'S THE CHARM? NOPE!",
+                "Repeated roast loses to a fresh comeback.",
+            ),
+        ]
+        ai_roast, crowd, reason = comebacks[idx % len(comebacks)]
+    elif winner == "human":
+        comebacks = [
+            (
+                "Okay… that one actually stung. Give me a sec to reboot my ego.",
                 "NICE BURN! THE CROWD ERUPTS!",
                 "Your roast had real heat — point goes to you!",
             ),
             (
-                "I was gonna clap back but honestly? You earned that one.",
+                "I was loading a comeback but honestly? You earned this round.",
                 "STANDING O FOR THE HUMAN!",
-                "Clever line — crowd gives it to you.",
+                "Clever and specific — crowd picks you.",
             ),
             (
-                "Not gonna lie, that was solid. Respect where it's due.",
+                "Not gonna lie, that landed. Respect.",
                 "OHHH THEY GOT THE BOT!",
-                "Human landed the better punchline.",
+                "Human brought a real punchline.",
             ),
             (
-                "You came prepared today. I'll pretend I wasn't hurt.",
+                "You came prepared. I'll pretend I'm not emotionally buffering.",
                 "THE CROWD GOES WILD!",
-                "Your creativity beat the bot this round.",
+                "Sharp roast — point to you.",
             ),
         ]
+        ai_roast, crowd, reason = comebacks[idx % len(comebacks)]
     else:
-        comebacks = [
-            (
-                "You brought a plastic spoon to a sword fight — kids' meal edition.",
-                "OHHH BOT STRIKES BACK!",
-                "Bot's counter was sharper this round.",
-            ),
-            (
-                "I've seen hotter takes on a room-temperature Hot Pocket.",
-                "THE CROWD GASPS!",
-                "AI served the funnier comeback.",
-            ),
-            (
-                "That roast was so mild, my grandma asked if you need more salt.",
-                "BOOO! NEED MORE HEAT!",
-                "Put a little more effort in next round!",
-            ),
-            (
-                "You typed that with unplugged-keyboard confidence.",
-                "KEYBOARD CLATTER!",
-                "Bot landed the punchline.",
-            ),
+        ai_roast = _riff_on_roast(roast, idx)
+        crowds = [
+            "OHHH BOT STRIKES BACK!",
+            "THE CROWD GASPS!",
+            "FRESH HEAT FROM THE BOT!",
+            "BOT COOKED!",
         ]
-    ai_roast, crowd, reason = comebacks[n % len(comebacks)]
+        reasons = [
+            "Bot riffed on your words and won the exchange.",
+            "Sharper comeback — point to the bot.",
+            "Your roast set up the bot's punchline perfectly.",
+            "Bot turned your line into a better joke.",
+        ]
+        crowd = crowds[idx % len(crowds)]
+        reason = reasons[idx % len(reasons)]
     return {
         "aiRoast": ai_roast,
         "winner": winner,
         "crowdReaction": crowd,
         "reason": reason,
     }
+
+
+def _build_roast_prompt(
+    user_roast: str,
+    round_num: int,
+    previous_roasts: list[str],
+    previous_replies: list[str],
+) -> str:
+    lines: list[str] = []
+    if previous_roasts:
+        lines.append("Battle history (do NOT repeat any bot phrasing from below):")
+        for i, past in enumerate(previous_roasts, 1):
+            lines.append(f'Round {i} human: "{past}"')
+            if i - 1 < len(previous_replies):
+                lines.append(f'Round {i} bot: "{previous_replies[i - 1]}"')
+    repeat_count = _roast_repeat_count(user_roast, previous_roasts)
+    lines.append(f'Round {round_num} human roast: "{user_roast}"')
+    if repeat_count > 0:
+        lines.append(
+            f"They repeated the same roast ({repeat_count + 1} times total). "
+            "Mock the rerun and respond with a completely new angle."
+        )
+    lines.append(
+        "Riff on their specific words. Be clever, vivid, and original this round."
+    )
+    return "\n".join(lines)
 
 
 def _parse_roast_json(raw: str) -> dict[str, str] | None:
@@ -185,7 +308,17 @@ def _parse_roast_json(raw: str) -> dict[str, str] | None:
     }
 
 
-def _balance_roast_result(user_roast: str, parsed: dict[str, str]) -> dict[str, str]:
+def _balance_roast_result(
+    user_roast: str,
+    parsed: dict[str, str],
+    previous_roasts: list[str] | None = None,
+) -> dict[str, str]:
+    if _roast_repeat_count(user_roast, previous_roasts or []) > 0:
+        out = dict(parsed)
+        out["winner"] = "ai"
+        out["crowdReaction"] = "RECYCLE BIN HUMOR!"
+        out["reason"] = "Same roast twice — try something new!"
+        return out
     fair_winner = _pick_roast_winner(user_roast)
     model_winner = parsed["winner"]
     score = _score_user_roast(user_roast)
@@ -934,22 +1067,44 @@ async def api_ai_roast(request: web.Request) -> web.Response:
     if len(user_roast) > 300:
         user_roast = user_roast[:300]
 
+    round_num = max(1, min(int(body.get("roundNum") or 1), 20))
+    previous_roasts = [
+        str(r).strip()[:300]
+        for r in (body.get("previousRoasts") or [])
+        if str(r).strip()
+    ][-10:]
+    previous_replies = [
+        str(r).strip()[:500]
+        for r in (body.get("previousReplies") or [])
+        if str(r).strip()
+    ][-10:]
+
     if not _ai_configured():
-        result = _local_roast_reply(user_roast)
+        result = _local_roast_reply(
+            user_roast, round_num, previous_roasts, previous_replies
+        )
         return web.json_response({**result, "mode": "local"})
 
     api_messages = [
         {"role": "system", "content": _ROAST_SYSTEM},
-        {"role": "user", "content": f'Human roast: "{user_roast}"'},
+        {
+            "role": "user",
+            "content": _build_roast_prompt(
+                user_roast, round_num, previous_roasts, previous_replies
+            ),
+        },
     ]
     base = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
     model = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
     url = f"{base}/chat/completions"
+    repeat_count = _roast_repeat_count(user_roast, previous_roasts)
     payload: dict = {
         "model": model,
         "messages": api_messages,
-        "max_tokens": 400,
-        "temperature": 0.9,
+        "max_tokens": 450,
+        "temperature": min(0.95, 0.82 + repeat_count * 0.06 + round_num * 0.02),
+        "presence_penalty": 0.35,
+        "frequency_penalty": 0.4,
     }
     if "gpt-4" in model or "gpt-3.5" in model or "o1" not in model:
         payload["response_format"] = {"type": "json_object"}
@@ -980,7 +1135,9 @@ async def api_ai_roast(request: web.Request) -> web.Response:
                         {"error": "Could not parse roast response"},
                         status=502,
                     )
-                parsed = _balance_roast_result(user_roast, parsed)
+                parsed = _balance_roast_result(
+                    user_roast, parsed, previous_roasts
+                )
                 return web.json_response({**parsed, "mode": "openai"})
     except aiohttp.ClientError as e:
         return web.json_response({"error": f"Could not reach AI service: {e}"}, status=502)
